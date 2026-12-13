@@ -11,7 +11,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 /* ---------------- durum ---------------- */
 const KEY = 'hacim.v1';
 function defaults() {
-  return { sessions: [], active: null, water: {}, meas: [], shop: {}, prep: {}, office: {}, tab: 'today', progDay: null, foodMode: null };
+  return { sessions: [], active: null, water: {}, meas: [], shop: {}, prep: {}, office: {}, morning: {}, tab: 'today', progDay: null, foodMode: null };
 }
 function load() {
   try {
@@ -29,7 +29,9 @@ function save() {
 /* ---------------- tarih ---------------- */
 const pad = n => String(n).padStart(2, '0');
 const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const today = () => dstr(new Date());
+/* test için: ?d=2026-12-16 ile başka bir günü göster */
+const FAKE_DAY = /^\d{4}-\d{2}-\d{2}$/.test(new URLSearchParams(location.search).get('d') || '') ? new URLSearchParams(location.search).get('d') : null;
+const today = () => FAKE_DAY || dstr(new Date());
 const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); };
 const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
@@ -62,10 +64,32 @@ function setsFor(item, idx, wk) {
   return item.sets + (wk.extraSets && idx < wk.extraSets && !ex.cardio ? 1 : 0);
 }
 const sessionsDesc = () => [...S.sessions].sort((a, b) => (b.date + b.end).localeCompare(a.date + a.end));
+/* haftalık takvim */
+const plannedOn = date => SCHEDULE[parseD(date).getDay()] || null;
+const trainedOn = date => S.sessions.some(s => s.date === date);
+/* bugünden itibaren yapılmamış ilk planlı gün */
+function nextPlanned(from = today()) {
+  for (let i = 0; i < 8; i++) {
+    const d = addDays(from, i), k = plannedOn(d);
+    if (k && !trainedOn(d)) return { day: k, date: d };
+  }
+  return { day: 'A', date: from };
+}
+/* son 2 günde kaçırılan planlı gün (sonrasında hiç antrenman yoksa) */
+function missedDay(t = today()) {
+  for (let i = 1; i <= 2; i++) {
+    const d = addDays(t, -i), k = plannedOn(d);
+    if (k) return d < PROGRAM_START || S.sessions.some(s => s.date >= d) ? null : { day: k, date: d };
+  }
+  return null;
+}
+const isMorningDay = date => MORNING.days.includes(parseD(date).getDay());
 function nextDay() {
-  const last = sessionsDesc()[0];
-  if (!last) return 'A';
-  return ROTATION[(ROTATION.indexOf(last.day) + 1) % ROTATION.length];
+  const t = today();
+  if (plannedOn(t) && !trainedOn(t)) return plannedOn(t);
+  const m = missedDay(t);
+  if (m && !trainedOn(t)) return m.day;
+  return nextPlanned(addDays(t, 1)).day;
 }
 function lastFor(exId) {
   for (const s of sessionsDesc()) {
@@ -166,11 +190,16 @@ function render(keepScroll) {
 
 /* ---------- BUGÜN ---------- */
 function renderToday() {
-  const t = today(), wk = weekInfo(t), nd = nextDay(), D = DAYS[nd];
+  const t = today(), wk = weekInfo(t);
   const doneToday = S.sessions.filter(s => s.date === t);
-  const trainedY = S.sessions.some(s => s.date === addDays(t, -1));
-  const trainedY2 = S.sessions.some(s => s.date === addDays(t, -2));
-  const first = D.items[0];
+  const trainedY = trainedOn(addDays(t, -1)), trainedY2 = trainedOn(addDays(t, -2));
+  const plan = plannedOn(t), missed = !doneToday.length && !plan ? missedDay(t) : null;
+  let nd, pill;
+  if (doneToday.length) { const n = nextPlanned(addDays(t, 1)); nd = n.day; pill = `Sıradaki · ${WDL[parseD(n.date).getDay()]}`; }
+  else if (plan) { nd = plan; pill = 'Bugün'; }
+  else if (missed) { nd = missed.day; pill = `${WDL[parseD(missed.date).getDay()]} kaçtı · bugün yap`; }
+  else { const n = nextPlanned(t); nd = n.day; pill = `Dinlenme günü · sıradaki ${WDL[parseD(n.date).getDay()]}`; }
+  const D = DAYS[nd], first = D.items[0];
   let h = '';
 
   h += `<div class="lbl" style="margin-top:6px">${esc(fmtDL(t))}</div>`;
@@ -180,17 +209,18 @@ function renderToday() {
       <div class="row"><div class="sess"><span class="l">${s.day}</span></div>
       <div class="grow"><div class="ex-name">Bugün tamam</div><div class="mut sm">${esc(DAYS[s.day].title)} · ${doneSets(s)} set · ${clock(s.end - s.start)}</div></div></div></div>`;
   }
-  h += `<section class="hero" data-day="${nd}" style="margin-top:12px">
+  const restDay = !doneToday.length && !plan && !missed;
+  h += `<section class="hero ${restDay ? 'rest-day' : ''}" data-day="${nd}" style="margin-top:12px">
     ${vid(first.ex)}
     <div class="hero-in">
       <div class="row" style="gap:6px;flex-wrap:wrap">
-        <span class="pill"><i></i>${doneToday.length ? 'Sıradaki' : 'Bugün'}</span>
+        <span class="pill"><i></i>${esc(pill)}</span>
         <span class="pill">${wk.pre ? `${fmtD(PROGRAM_START)}'de başlıyor` : `Hafta ${wk.n} · ${esc(wk.title)}`}</span>
       </div>
       <div class="letter">${nd}</div>
       <div class="ttl">${esc(D.title)}</div>
       <div class="meta">${D.items.length} hareket · ~${D.min} dk · her seti ${wk.rir} tekrar kala bitir</div>
-      <button class="btn block" data-act="start" data-day="${nd}">${IC.play} Antrenmanı başlat</button>
+      <button class="btn block ${restDay || doneToday.length ? 'ghost' : ''}" data-act="start" data-day="${nd}">${IC.play} ${restDay || doneToday.length ? 'Yine de başlat' : 'Antrenmanı başlat'}</button>
     </div>
   </section>
   <div style="text-align:center;margin-top:12px"><button class="link" data-act="pickDay">Başka gün seç</button></div>`;
@@ -198,16 +228,21 @@ function renderToday() {
     h += `<div class="warn">Son 2 gün antrenman yaptın. 3 gün üst üste olmasın — bugün yürüyüş ve dinlenme.</div>`;
   }
 
+  /* sabah rutini */
+  if (isMorningDay(t)) h += morningHtml(t);
+
   /* hafta şeridi */
   const mon = mondayOf(t);
   const weekS = S.sessions.filter(s => s.date >= mon && s.date <= addDays(mon, 6));
   h += `<h2 class="h2">Bu hafta <small>${weekS.length} / 4 antrenman</small></h2><div class="weekstrip">`;
   for (let i = 0; i < 7; i++) {
-    const d = addDays(mon, i), s = S.sessions.find(x => x.date === d);
-    h += `<div class="wd ${s ? 'done' : ''} ${d === t ? 'today' : ''}" ${s ? `data-day="${s.day}"` : ''}>
-      <span class="lbl">${WD[parseD(d).getDay()]}</span><span class="dot">${s ? s.day : parseD(d).getDate()}</span></div>`;
+    const d = addDays(mon, i), s = S.sessions.find(x => x.date === d), k = s ? s.day : plannedOn(d);
+    const mDone = isMorningDay(d) && morningDone(d);
+    h += `<div class="wd ${s ? 'done' : k ? 'plan' : ''} ${d === t ? 'today' : ''}" ${k ? `data-day="${k}"` : ''}>
+      <span class="lbl">${WD[parseD(d).getDay()]}</span><span class="dot">${k || parseD(d).getDate()}</span>
+      <span class="sun ${isMorningDay(d) ? 'on' : ''} ${mDone ? 'done' : ''}"></span></div>`;
   }
-  h += `</div>`;
+  h += `</div><div class="mut sm" style="margin-top:8px"><span class="sun on" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>sabah şınav + plank günleri</div>`;
   h += `<div class="card" style="margin-top:10px"><div class="lbl">Hafta ${wk.n} · ${esc(wk.title)}</div><div style="margin-top:6px">${esc(wk.text)}</div></div>`;
 
   /* su */
@@ -238,6 +273,19 @@ function mealsHtml(list, date, compact) {
   }).join('');
 }
 
+/* ---------- sabah rutini ---------- */
+const morningKeys = () => MORNING.items.flatMap((it, i) => Array.from({ length: it.sets }, (_, k) => `${i}-${k}`));
+const morningDone = d => { const m = S.morning[d] || {}; return morningKeys().every(k => m[k]); };
+function morningHtml(t) {
+  const m = S.morning[t] || {}, all = morningDone(t);
+  return `<h2 class="h2">${esc(MORNING.title)} <small>${all ? 'tamam ✓' : 'uyanınca · ~8 dk'}</small></h2>
+    <div class="card morning ${all ? 'all' : ''}">
+      ${MORNING.items.map((it, i) => `<div class="mrow">
+        <button class="grow mname" data-act="ex" data-ex="${it.ex}"><div style="font-weight:600">${esc(EX[it.ex].name)}</div><div class="sm mut">${it.sets} × ${esc(it.reps)}</div></button>
+        <div class="mboxes">${Array.from({ length: it.sets }, (_, k) => `<button class="mbox ${m[i + '-' + k] ? 'on' : ''}" data-act="morning" data-k="${i}-${k}" aria-label="${esc(EX[it.ex].name)} set ${k + 1}">${k + 1}</button>`).join('')}</div></div>`).join('')}
+      <div class="sm mut" style="margin-top:10px">${esc(MORNING.note)}</div></div>`;
+}
+
 /* ---------- PROGRAM ---------- */
 function renderProgram() {
   const wk = weekInfo(), day = S.progDay || nextDay(), D = DAYS[day];
@@ -260,6 +308,8 @@ function renderProgram() {
   });
   h += `</div><button class="btn block" style="margin-top:16px;background:var(--dc)" data-act="start" data-day="${day}">${IC.play} ${day} gününü başlat</button></div>`;
 
+  h += `<h2 class="h2">Haftalık takvim</h2><div class="card">${[1, 2, 3, 4, 5, 6, 0].map(wd => { const k = SCHEDULE[wd], m = MORNING.days.includes(wd);
+    return `<div class="dinner" ${k ? `data-day="${k}"` : ''}><span class="n" ${k ? 'style="background:var(--dc);color:#0a0c0b"' : ''}>${k || '–'}</span><div class="grow"><div style="font-weight:600">${WDL[wd]}</div><div class="sm">${k ? esc(DAYS[k].title) : 'Dinlenme · yürüyüş'}${m ? ' · sabah şınav + plank' : ''}</div></div></div>`; }).join('')}</div>`;
   h += `<h2 class="h2">Kurallar</h2><div class="card"><ul class="warm">${RULES.map((r, i) => `<li><span class="n">${i + 1}</span><span>${esc(r)}</span></li>`).join('')}</ul></div>`;
   view.innerHTML = h;
 }
@@ -650,12 +700,19 @@ function onAct(e) {
   switch (a) {
     case 'start': startWorkout(el.dataset.day); break;
     case 'pickDay':
-      openSheet(`<div class="grab"></div><div class="ex-name" style="font-size:26px">Hangi gün?</div><div class="mut sm">Sıradaki: ${nextDay()}</div>
+      openSheet(`<div class="grab"></div><div class="ex-name" style="font-size:26px">Hangi gün?</div><div class="mut sm">Takvime göre: ${nextDay()}</div>
         ${ROTATION.map(k => `<button class="sess" data-act="start" data-day="${k}"><span class="l">${k}</span><div class="grow"><div style="font-weight:600">${esc(DAYS[k].title)}</div><div class="sm mut">${DAYS[k].items.length} hareket · ~${DAYS[k].min} dk</div></div></button>`).join('')}`);
       break;
     case 'water': {
       const i = +el.dataset.i, w = S.water[t] || 0;
       S.water[t] = (i + 1 === w) ? i : i + 1; save(); render(true); break;
+    }
+    case 'morning': {
+      const m = S.morning[t] || (S.morning[t] = {}), k = el.dataset.k; m[k] = !m[k]; save();
+      const wasAll = el.closest('.morning').classList.contains('all');
+      if (morningDone(t) !== wasAll) render(true); else el.classList.toggle('on', !!m[k]);
+      if (m[k] && MORNING.items[+k.split('-')[0]].ex === 'plank') startRest(60, 'Plank · 60 sn');
+      break;
     }
     case 'office': S.office[t] = el.dataset.v === '1'; save(); render(true); break;
     case 'foodMode': S.foodMode = el.dataset.v; save(); render(true); break;

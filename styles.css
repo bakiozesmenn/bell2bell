@@ -317,3 +317,18 @@ body.in-workout .view { padding-top: calc(var(--safe-t) + 8px); padding-bottom: 
 
 @media (min-width: 600px) { .hero .letter { font-size: 180px; } }
 @media (prefers-reduced-motion: reduce) { .sheet, .rest.end { animation: none; } }
+
+/* takvim & sabah rutini */
+.wd.plan .dot { background: transparent; color: var(--dc); box-shadow: inset 0 0 0 1.5px var(--dc); }
+.sun { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.sun.on { background: var(--s3); box-shadow: inset 0 0 0 1.5px #ffcf4a; }
+.sun.done { background: #ffcf4a; }
+.hero.rest-day .letter { opacity: .55; }
+.morning .mrow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.morning .mrow:first-child { border-top: 0; padding-top: 0; }
+.mname { text-align: left; }
+.mboxes { display: flex; gap: 8px; }
+.mbox { width: 44px; height: 44px; border-radius: 12px; background: var(--s3); font: 800 18px/1 var(--disp); color: var(--mut); }
+.mbox.on { background: #ffcf4a; color: #0a0c0b; }
+.morning.all { border-color: #5a4a1a; }
+.hero .btn.ghost { background: rgba(255,255,255,.1); color: var(--tx); border: 1px solid rgba(255,255,255,.18); }

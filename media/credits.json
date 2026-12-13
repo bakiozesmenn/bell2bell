@@ -187,5 +187,12 @@
   "author": "Goulart",
   "license": "CC BY-SA 4.0",
   "url": "https://wger.de/en/exercise/238/view/"
+ },
+ "decline_pushup": {
+  "src": "free-exercise-db",
+  "name": "Decline Push-Up",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
  }
 }

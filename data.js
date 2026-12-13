@@ -4,7 +4,7 @@
    Kullanıcının kayıtları (setler, ölçüler, su) telefonda saklanır, bu dosyadan etkilenmez.
    ===================================================================== */
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 
 /* Programın başlangıcı (Pazartesi). Hafta numarası buna göre hesaplanır. */
 const PROGRAM_START = '2026-12-14';
@@ -60,6 +60,11 @@ const EX = {
   pushup: {
     name: 'Şınav', yt: 'push up', media: 'pushup', muscle: 'Göğüs · triceps · core', bw: true,
     cues: ['Vücut baştan topuğa tek çizgi.', 'Göğüs yere bir yumruk kalana kadar in.', 'Tükenişe 2 tekrar kala bırak.'],
+    side: 'Sol tarafta önkol/yumruk desteğini kullandığın şekilde.',
+  },
+  decline_pushup: {
+    name: 'Decline şınav', yt: 'decline push up', media: 'decline_pushup', muscle: 'Üst göğüs · ön omuz · triceps', bw: true,
+    cues: ['Ayaklar bench\'te ya da sandalyede, eller yerde.', 'Vücut tek çizgi; kalça düşmesin.', 'Göğüs yere yaklaşana kadar in, tükenişe 3–4 tekrar kala bırak.'],
     side: 'Sol tarafta önkol/yumruk desteğini kullandığın şekilde.',
   },
   close_pushup: {
@@ -229,6 +234,21 @@ const DAYS = {
 };
 const ROTATION = ['A', 'B', 'C', 'D'];
 
+/* Haftalık takvim — anahtar: 0 Pazar, 1 Pazartesi … 6 Cumartesi */
+const SCHEDULE = { 1: 'A', 2: 'B', 4: 'C', 6: 'D' };
+
+/* Sabah rutini: itiş günleri (Pzt, Cmt) ve ertesi günleri (Sal, Paz) yok — toparlanma */
+const MORNING = {
+  title: 'Sabah rutini',
+  days: [3, 4, 5],
+  items: [
+    { ex: 'decline_pushup', sets: 2, reps: '3–4 tekrar kala' },
+    { ex: 'pushup', sets: 2, reps: '3–4 tekrar kala' },
+    { ex: 'plank', sets: 2, reps: '60 sn' },
+  ],
+  note: 'Önce 1 dk kol çevirme. Şınavları tükenişe 3–4 tekrar kala bitir. A günündeki bench tekrarların düşerse ya da omuz önü ağrırsa sabah şınavını bırak.',
+};
+
 /* Haftalık ilerleme. extraSets: günün ilk N hareketine +1 set */
 const WEEKS = [
   { n: 1, rir: 3, title: 'Öğren', text: 'Her seti 3 tekrar daha yapabilecekken bitir. Yükü bul, formu oturt, kaydet.' },
@@ -238,9 +258,9 @@ const WEEKS = [
 ];
 
 const RULES = [
-  'Haftada 4 gün, A → B → C → D sırasıyla. Günler esnek.',
-  '3 gün üst üste antrenman yapma.',
-  'Kaçan günü telafi etme — sıradaki günden devam et.',
+  'Pazartesi A · Salı B · Perşembe C · Cumartesi D. Çarşamba, Cuma, Pazar dinlenme.',
+  'Bir günü kaçırırsan bir sonraki boş günde yap, sonra takvime dön. 3 gün üst üste antrenman olmasın.',
+  'Sabah şınav + plank: Çarşamba, Perşembe, Cuma (itiş günleri ve ertesi günler yok).',
   'Tek taraflı harekette SOLDAN başla; sağ, solun tekrarını geçmesin.',
   'Her gün 8–10 bin adım · 5 g kreatin · ~3 L su.',
 ];
