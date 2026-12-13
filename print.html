@@ -66,6 +66,10 @@
   .chk { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 18px; }
   .chk li { break-inside: avoid; padding: 2px 0; display: flex; gap: 8px; align-items: center; }
   .chk li::before { content: ''; width: 11px; height: 11px; border: 1.5px solid var(--ink); border-radius: 3px; flex: none; }
+  .dn { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .dn > div { background: var(--soft); border-radius: 8px; padding: 6px 8px; font-size: 9pt; line-height: 1.25; }
+  .dn span, .dn small { color: var(--mut); font-size: 8pt; }
+  .meal td { padding: 5px 6px; }
   .foot { margin-top: 14px; font-size: 7.5pt; color: var(--mut); text-align: center; }
   @media screen { body { background: #888; } .page { background: #fff; width: 210mm; min-height: 297mm; margin: 10px auto; padding: 12mm; } }
 </style>
@@ -96,38 +100,13 @@ const head = sub => `<div class="top"><img src="icons/icon.svg" alt=""><span cla
 
 let h = '';
 
-/* 1 — kapak + haftanın planı */
-h += `<section class="page">${head('')}
-  <h1>Hafta ${w}: ${esc(WK.title)}</h1>
-  <p class="lead">${fd(ws)} – ${fd(we)} · her seti <b>${WK.rir} tekrar kala</b> bitir</p>
-  <div class="box" style="margin-top:12px"><span class="hl">Bu haftanın kuralı</span><div style="margin-top:6px;font-size:11.5pt">${esc(WK.text)}</div></div>
-  <h2>Haftalık takvim</h2>
-  <table class="cal"><tr><th>Gün</th><th>Antrenman</th><th>Sabah</th><th>Akşam yemeği</th></tr>
-  ${Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), wd = parseD(d).getDay(), k = SCHEDULE[wd], dn = NUTRITION.dinners[((Math.round((parseD(d) - parseD(PROGRAM_START)) / 864e5) % 7) + 7) % 7];
-    return `<tr><td>${WDL[wd]} <span style="color:var(--mut);font-weight:500">${fd(d)}</span></td>
-      <td>${k ? `<span class="letter d${k}">${k}</span>${esc(DAYS[k].title)} <span style="color:var(--mut)">~${DAYS[k].min} dk</span>` : '<span style="color:var(--mut)">Dinlenme · yürüyüş</span>'}</td>
-      <td>${MORNING.days.includes(wd) ? 'Şınav + plank' : '—'}</td><td>${esc(dn.title)}</td></tr>`; }).join('')}
-  </table>
-  <div class="grid2" style="margin-top:14px">
-    <div class="soft"><span class="hl">Sabah rutini · Çar Per Cum</span>
-      <ul class="plain" style="margin-top:6px"><li>1 dk kol çevirme</li>${MORNING.items.map(it => `<li><b>${esc(EX[it.ex].name)}</b> — ${it.sets} × ${esc(it.reps)}</li>`).join('')}</ul>
-      <div style="font-size:8.5pt;color:var(--mut);margin-top:6px">${esc(MORNING.note)}</div></div>
-    <div class="soft"><span class="hl">Isınma · her antrenman</span>
-      <ul class="plain" style="margin-top:6px">${WARMUP.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul></div>
-  </div>
-  <h2>Kurallar</h2>
-  <ul class="plain rules">${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
-  <h2>4 haftalık yol <small>ölçüm ${fd(MEASURE_DAY)}</small></h2>
-  <table class="road">${WEEKS.map(x => `<tr ${x.n === w ? 'style="background:#f1fbd6"' : ''}><td style="width:12%"><b class="disp">Hafta ${x.n}</b></td><td style="width:22%">${fd(addDays(PROGRAM_START, (x.n - 1) * 7))} – ${fd(addDays(PROGRAM_START, (x.n - 1) * 7 + 6))}</td><td><b>${esc(x.title)}:</b> ${esc(x.text)}</td></tr>`).join('')}</table>
-  <div class="foot">bakiozesmenn.github.io/bell2bell · ilk gongdan son gonga</div>
-</section>`;
-
 /* 2–5 — gün sayfaları */
 for (const k of ROTATION) {
   const D = DAYS[k], d = dateOfDay(k);
   h += `<section class="page">${head(`${k} günü`)}
     <div class="dayhead"><div class="big d${k}">${k}</div><div><h1 style="margin:0">${esc(D.title)}</h1>
       <p class="lead">${WDL[parseD(d).getDay()]}, ${fd(d)} · ~${D.min} dk · her seti ${WK.rir} tekrar kala bitir</p></div></div>
+    <div class="soft" style="margin:8px 0 10px;padding:7px 10px;font-size:9pt"><b>Hafta ${w} · ${esc(WK.title)}:</b> ${esc(WK.text)}</div>
     <table class="ex"><tr><th></th><th>Hareket</th><th>Hedef</th><th>Kayıt (kg × tekrar)</th></tr>
     ${D.items.map((it, i) => { const ex = EX[it.ex], n = setsFor(it, i);
       return `<tr><td class="th">${ex.media ? `<img src="media/thumbs/${ex.media}.jpg" alt="">` : `<div style="width:92px;height:58px;border-radius:6px;background:var(--soft);display:grid;place-items:center;font:800 9pt 'Barlow Condensed'">Z2 KARDİYO</div>`}</td>
@@ -137,7 +116,6 @@ for (const k of ROTATION) {
         <td><div class="log">${Array.from({ length: ex.cardio ? 1 : n }, (_, s) => `<span><b>${ex.cardio ? 'dk' : s + 1}</b>${ex.bw || ex.timed || ex.cardio ? '' : '___ ×'} ___</span>`).join('')}</div></td></tr>`; }).join('')}
     </table>
     ${D.items.length < 9 ? '<div class="notes">Not · enerji · ağrı · rekor:</div>' : ''}
-    <div class="foot">Videolar ve geçmiş değerler uygulamada: bakiozesmenn.github.io/bell2bell</div>
   </section>`;
 }
 
@@ -147,25 +125,13 @@ const mealRows = list => { let k = 0, p = 0; const rows = list.map(m => { k += m
   return `<tr><td>${esc(m.meal)}${m.time ? `<div style="font:500 8pt Barlow;color:var(--mut);text-transform:none">${esc(m.time)}</div>` : ''}</td><td><b>${esc(m.dinner ? 'Akşam yemeği (rotasyon)' : m.title)}</b> — ${items.map(esc).join(', ')}${m.note ? `<div class="note">${esc(m.note)}</div>` : ''}</td><td>${m.p} g<div style="font:500 8pt Barlow;color:var(--mut)">${m.kcal} kcal</div></td></tr>`; }).join('');
   return rows + `<tr class="tot"><td>Toplam</td><td></td><td>${p} g · ${k} kcal</td></tr>`; };
 h += `<section class="page">${head('Beslenme')}
-  <h1>Beslenme planı</h1><p class="lead">Recomp: kas kazan, yağ oranını düşür · ${esc(N.shopping.budget)}</p>
+  <h1>Beslenme planı</h1><p class="lead">Recomp: kas kazan, yağ oranını düşür · su ~3 L (${N.water} bardak) · kreatin 5 g / gün</p>
   <div class="macros" style="margin-top:12px"><div><b>${T.kcal}</b><span>kcal</span></div><div style="background:#eefbc9"><b>${T.protein} g</b><span>Protein</span></div><div><b>${T.carb} g</b><span>Karbonhidrat</span></div><div><b>${T.fat} g</b><span>Yağ</span></div></div>
   <h2>Ev günü</h2><table class="meal">${mealRows(N.home)}</table>
   <h2>Ofis günü <small>kahvaltı yok, öğle dışarıda</small></h2><table class="meal">${mealRows(N.office)}</table>
-  <div class="foot">Su: günde ~3 L (${N.water} bardak) · Kreatin: 5 g / gün</div>
-</section>`;
-
-/* 7 — akşamlar, hazırlık, alışveriş */
-h += `<section class="page">${head('Beslenme')}
-  <h2 style="margin-top:0">Bu haftanın akşam yemekleri</h2>
-  <table>${Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), dn = N.dinners[((Math.round((parseD(d) - parseD(PROGRAM_START)) / 864e5) % 7) + 7) % 7];
-    return `<tr><td style="width:28%"><b>${WDL[parseD(d).getDay()]}</b> <span style="color:var(--mut)">${fd(d)}</span></td><td><b>${esc(dn.title)}</b> · ${esc(dn.side)}</td></tr>`; }).join('')}</table>
-  <div class="grid2" style="margin-top:6px">
-    <div><h2>Pazar hazırlığı <small>~45 dk</small></h2><ul class="chk" style="columns:1">${N.prep.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
-    <div><h2>Notlar</h2><ul class="plain" style="font-size:8.5pt">${N.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
-  </div>
-  <h2>Alışveriş listesi <small>her hafta</small></h2><ul class="chk">${N.shopping.weekly.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-  <h2>2–4 haftada bir</h2><ul class="chk" style="columns:3">${N.shopping.monthly.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-  <div class="foot">BELL2BELL v${APP_VERSION} · ilk gongdan son gonga</div>
+  <h2>Bu haftanın akşam yemekleri</h2>
+  <div class="dn">${Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), dn = N.dinners[((Math.round((parseD(d) - parseD(PROGRAM_START)) / 864e5) % 7) + 7) % 7];
+    return `<div><b>${WDL[parseD(d).getDay()]}</b> <span>${fd(d)}</span><div>${esc(dn.title)}</div><small>${esc(dn.side)}</small></div>`; }).join('')}</div>
 </section>`;
 
 document.getElementById('out').innerHTML = h;

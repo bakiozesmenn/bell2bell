@@ -4,7 +4,7 @@
    Kullanıcının kayıtları (setler, ölçüler, su) telefonda saklanır, bu dosyadan etkilenmez.
    ===================================================================== */
 
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 
 /* Programın başlangıcı (Pazartesi). Hafta numarası buna göre hesaplanır. */
 /* Açılış cümleleri — her açılışta biri gösterilir */
@@ -38,6 +38,10 @@ const MUSIC = [
   { title: 'Gym Phonk', sub: 'Son setler için', q: 'gym phonk playlist' },
   { title: 'Türkçe Rap — Antrenman', sub: 'Yerli enerji', q: 'Türkçe rap antrenman playlist' },
 ];
+
+/* Kayıtların otomatik eşitlendiği gizli GitHub deposu */
+const SYNC_REPO = 'bakiozesmenn/bell2bell-data';
+const SYNC_FILE = 'kayit.json';
 
 const PROGRAM_START = '2026-12-14';
 const PROGRAM_WEEKS = 4;

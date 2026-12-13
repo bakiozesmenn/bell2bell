@@ -55,8 +55,8 @@ body.in-workout .view { padding-top: calc(var(--safe-t) + 8px); padding-bottom: 
 
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  padding: 8px 10px calc(var(--safe-b) + 8px);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 8px 6px calc(var(--safe-b) + 8px);
   background: rgba(14,16,15,.86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   border-top: 1px solid var(--line);
 }
@@ -382,3 +382,19 @@ body.splashing { overflow: hidden; }
 .pdf .dl { font: 800 13px/1 var(--disp); letter-spacing: .06em; color: var(--lime); }
 .pdf.on { border-color: var(--lime); background: #161c0c; }
 .pdf.on .num { color: var(--lime); }
+
+/* ölçüler */
+.mgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.mcell { padding: 12px; border-radius: 16px; background: var(--s1); border: 1px solid var(--line); }
+.mcell .num { font-size: 30px; line-height: 1; }
+.mcell .num small { font: 600 13px var(--body); color: var(--mut); margin-left: 3px; }
+.mcell .lbl { margin-bottom: 6px; display: block; }
+.mcell .delta { display: inline-block; margin-top: 6px; font-size: 14px; }
+.hscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; }
+.hscroll table { min-width: 100%; white-space: nowrap; }
+.mtable td, .mtable th { padding-right: 14px; }
+/* eşitleme */
+.sync-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; background: var(--dim); }
+.sync-dot.ok { background: var(--ok); } .sync-dot.err { background: var(--coral); } .sync-dot.wait { background: #ffcf4a; }
+.steps { margin: 8px 0 0; padding-left: 20px; font-size: 14px; } .steps li { margin: 6px 0; }
+.steps code { background: var(--s3); padding: 1px 6px; border-radius: 6px; font-size: 13px; }

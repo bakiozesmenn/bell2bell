@@ -183,7 +183,7 @@ function render(keepScroll) {
   $('#weekChip').innerHTML = wk.pre ? `${wk.daysTo} gün sonra` : wk.post ? 'Program bitti' : `Hafta <b>${wk.n}</b>/${PROGRAM_WEEKS}`;
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   if (S.active) renderWorkout();
-  else ({ today: renderToday, program: renderProgram, food: renderFood, log: renderLog })[S.tab]();
+  else ({ today: renderToday, program: renderProgram, food: renderFood, meas: renderMeas, log: renderLog })[S.tab]();
   mountVideos(view);
   view.dataset.date = today();
   window.scrollTo(0, keepScroll ? y : 0);
@@ -282,6 +282,191 @@ function mealsHtml(list, date, compact) {
   }).join('') + `<div class="meal-total"><span class="lbl">Günlük toplam</span><span class="num">${tp} g protein · ${tk.toLocaleString('tr-TR')} kcal</span></div>`;
 }
 
+/* ===================== EŞİTLEME (gizli GitHub deposu) ===================== */
+const TOKEN_KEY = 'b2b.syncToken';   /* anahtar yedeklere ve kayıtlara girmez */
+const getToken = () => { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } };
+const setToken = v => { try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch (e) { /* yok */ } };
+let syncTimer = null, syncing = false;
+function queueSync(ms = 3000) {
+  S.syncDirty = true; save();
+  if (!getToken()) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(() => doSync(false), ms);
+}
+const b64 = str => { const by = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); };
+async function doSync(loud) {
+  const token = getToken();
+  if (!token) { if (loud) syncSheet(); return; }
+  if (syncing) return;
+  if (!navigator.onLine) { S.syncErr = 'İnternet yok — bağlanınca gönderilecek'; save(); if (loud) toast(S.syncErr); return; }
+  syncing = true;
+  const api = `https://api.github.com/repos/${SYNC_REPO}/contents/${SYNC_FILE}`;
+  const hd = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  try {
+    let sha;
+    const g = await fetch(api + '?t=' + Date.now(), { headers: hd, cache: 'no-store' });
+    if (g.status === 200) sha = (await g.json()).sha;
+    else if (g.status !== 404) throw g;
+    const body = {
+      app: 'bell2bell', v: 1, version: APP_VERSION, synced: new Date().toISOString(),
+      sessions: S.sessions, meas: S.meas, water: S.water, morning: S.morning, office: S.office,
+    };
+    const p = await fetch(api, { method: 'PUT', headers: { ...hd, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `Kayıt eşitleme · ${today()} · ${S.sessions.length} antrenman`, content: b64(JSON.stringify(body, null, 1)), ...(sha ? { sha } : {}) }) });
+    if (!p.ok) throw p;
+    S.syncDirty = false; S.lastSync = Date.now(); S.syncErr = ''; save();
+    if (loud) toast('Koça gönderildi ✓');
+  } catch (r) {
+    const st = r && r.status;
+    S.syncErr = st === 401 ? 'Anahtar geçersiz ya da süresi dolmuş' : st === 403 || st === 404 ? 'Anahtarın bell2bell-data deposuna yazma izni yok' : st === 409 ? 'Çakışma — tekrar denenecek' : 'Gönderilemedi — sonra tekrar denenecek';
+    save(); if (loud) toast(S.syncErr);
+  } finally {
+    syncing = false;
+    if (S.tab === 'log' && !S.active) { const c = $('#syncCard'); if (c) c.outerHTML = syncCard(); }
+  }
+}
+function syncCard() {
+  const tok = !!getToken();
+  const st = !tok ? ['', 'Kurulmadı — kayıtlar sadece bu telefonda'] : S.syncErr ? ['err', S.syncErr] : S.syncDirty ? ['wait', 'Gönderilmeyi bekleyen kayıt var'] : S.lastSync ? ['ok', `Son gönderim: ${relDay(dstr(new Date(S.lastSync)))} ${new Date(S.lastSync).toTimeString().slice(0, 5)}`] : ['wait', 'Henüz gönderilmedi'];
+  return `<div class="card" id="syncCard"><div class="row"><span class="sync-dot ${st[0]}"></span><div class="grow sm">${esc(st[1])}</div></div>
+    <div class="sm mut" style="margin-top:8px">Her antrenman, ölçü ve sabah rutini gizli <b>${esc(SYNC_REPO)}</b> deposuna otomatik gönderilir; koçun oradan okur.</div>
+    <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${tok ? '<button class="btn sm" data-act="syncNow">Şimdi gönder</button><button class="btn sm ghost" data-act="syncSetup">Ayarlar</button>' : '<button class="btn sm" data-act="syncSetup">Eşitlemeyi kur</button>'}</div></div>`;
+}
+function syncSheet() {
+  const tok = !!getToken();
+  openSheet(`<div class="grab"></div><div class="ex-name" style="font-size:26px">Koça eşitleme</div>
+    <p class="mut sm">Bir kerelik kurulum. Anahtar sadece bu telefonda saklanır, yedeklere girmez.</p>
+    <ol class="steps">
+      <li>GitHub'da (bakiozesmenn hesabı) <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">yeni anahtar sayfasını</a> aç.</li>
+      <li><b>Token name:</b> <code>BELL2BELL</code> · <b>Expiration:</b> 1 yıl (Custom)</li>
+      <li><b>Repository access:</b> Only select repositories → <code>bell2bell-data</code></li>
+      <li><b>Permissions → Repository permissions → Contents:</b> <code>Read and write</code></li>
+      <li><b>Generate token</b> → çıkan <code>github_pat_…</code> anahtarını kopyala, aşağıya yapıştır.</li>
+    </ol>
+    <div class="field" style="margin-top:12px"><span class="lbl">Anahtar</span><input id="syncToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${tok ? '•••••••• (kayıtlı — değiştirmek için yapıştır)' : 'github_pat_…'}"></div>
+    <button class="btn block" style="margin-top:14px" data-act="syncSave">Kaydet ve gönder</button>
+    ${tok ? '<div style="text-align:center;margin-top:12px"><button class="link" data-act="syncForget">Anahtarı bu telefondan sil</button></div>' : ''}`);
+}
+
+/* ===================== ÖLÇÜLER ===================== */
+const fmtN = v => v == null || v === '' ? '–' : String(v).replace('.', ',');
+function mDelta(k, a, b) {
+  if (a == null || b == null || a === '' || b === '') return '';
+  const x = Math.round((b - a) * 10) / 10; if (x === 0) return '<span class="delta">±0</span>';
+  const good = GOOD_UP[k] ? x > 0 : x < 0;
+  return `<span class="delta ${good ? 'up' : 'down'}">${x > 0 ? '+' : ''}${fmtN(x)}</span>`;
+}
+function renderMeas() {
+  const M = [...S.meas].sort((a, b) => a.date.localeCompare(b.date));
+  let h = `<div class="h1">Ölçüler</div><div class="mut sm">Başlangıç → bugün · ölçüm günü ${fmtD(MEASURE_DAY)}</div>
+    <div class="grid2" style="margin-top:14px"><button class="btn" data-act="meas">+ Ölçü ekle</button><button class="btn ghost" data-act="measPdf" ${M.length ? '' : 'disabled style="opacity:.4"'}>PDF ↓</button></div>`;
+  if (!M.length) { view.innerHTML = h + `<div class="card empty" style="margin-top:14px">Henüz ölçü yok. Sabah aç karnına kilo ve çevre ölçülerini gir.</div>`; return; }
+  const f = M[0], l = M[M.length - 1];
+  h += `<h2 class="h2">Son durum <small>${fmtD(l.date)}${M.length > 1 ? ` · ${fmtD(f.date)}'e göre` : ''}</small></h2><div class="mgrid">`;
+  for (const [k, lab, u] of MFIELDS) {
+    const last = [...M].reverse().find(m => m[k] != null && m[k] !== ''); if (!last) continue;
+    const first = M.find(m => m[k] != null && m[k] !== '');
+    h += `<div class="mcell"><span class="lbl">${lab}</span><div class="num">${fmtN(last[k])}<small>${u}</small></div>${first !== last ? mDelta(k, first[k], last[k]) : ''}</div>`;
+  }
+  h += `</div>`;
+  /* kilo ve bel grafikleri */
+  for (const [k, lab, u] of [['weight', 'Kilo', 'kg'], ['waist', 'Bel', 'cm']]) {
+    const ws = M.filter(m => m[k] != null && m[k] !== ''); if (ws.length < 2) continue;
+    const W = 340, H = 110, ys = ws.map(m => +m[k]), lo = Math.min(...ys) - .5, hi = Math.max(...ys) + .5;
+    const t0 = parseD(ws[0].date), t1 = parseD(ws[ws.length - 1].date);
+    const X = d => 20 + (t1 - t0 ? (parseD(d) - t0) / (t1 - t0) : .5) * (W - 40), Y = v => 10 + (1 - (v - lo) / (hi - lo)) * (H - 20);
+    h += `<h2 class="h2">${lab} <small>${u}</small></h2><div class="card"><svg class="chart" viewBox="0 0 ${W} ${H}"><polyline fill="none" stroke="var(--lime)" stroke-width="2.5" stroke-linejoin="round" points="${ws.map(m => `${X(m.date)},${Y(+m[k])}`).join(' ')}"/>${ws.map(m => `<circle cx="${X(m.date)}" cy="${Y(+m[k])}" r="3.5" fill="var(--lime)"/>`).join('')}</svg></div>`;
+  }
+  /* tüm geçmiş */
+  h += `<h2 class="h2">Geçmiş <small><button class="link" data-act="measAll">düzenle / sil</button></small></h2>
+    <div class="card hscroll"><table class="mtable"><tr><th></th>${M.map(m => `<th>${fmtD(m.date)}</th>`).join('')}</tr>
+    ${MFIELDS.filter(([k]) => M.some(m => m[k] != null && m[k] !== '')).map(([k, lab, u]) => `<tr><td>${lab}</td>${M.map(m => `<td>${fmtN(m[k])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  view.innerHTML = h;
+}
+
+/* Ölçü PDF'i: tuval üzerine çizilip tek sayfalık A4 PDF'e (JPEG) dönüştürülür — telefonda, internetsiz çalışır */
+async function measPdf() {
+  const M = [...S.meas].sort((a, b) => a.date.localeCompare(b.date)); if (!M.length) return;
+  toast('PDF hazırlanıyor…');
+  try { await Promise.all(['800 40px "Barlow Condensed"', '600 20px "Barlow Condensed"', '400 20px "Barlow"', '600 20px "Barlow"'].map(f => document.fonts.load(f))); } catch (e) { /* sistem fontu */ }
+  const W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), ink = '#111512', mut = '#5d665f', line = '#d9ded6', lime = '#b8f019', limeD = '#5d8500';
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const F = (w, s, fam = 'Barlow Condensed') => `${w} ${s}px "${fam}", Arial, sans-serif`;
+  const T = (txt, x, y, font, col = ink, al = 'left') => { g.font = font; g.fillStyle = col; g.textAlign = al; g.fillText(txt, x, y); };
+  const L = 90, R = W - 90;
+  /* başlık */
+  try { const im = new Image(); im.src = 'icons/icon-192.png'; await im.decode(); g.save(); g.beginPath(); g.roundRect(L, 70, 64, 64, 14); g.clip(); g.drawImage(im, L, 70, 64, 64); g.restore(); } catch (e) { /* logosuz */ }
+  T('BELL', L + 84, 118, F(800, 38)); const bw = g.measureText('BELL').width; T('2', L + 84 + bw, 118, F(800, 38), limeD); T('BELL', L + 84 + bw + g.measureText('2').width, 118, F(800, 38));
+  T(`Hazırlandı: ${fmtDL(today())}`, R, 108, F(600, 20), mut, 'right');
+  g.fillStyle = ink; g.fillRect(L, 156, R - L, 5);
+  T('VÜCUT ÖLÇÜLERİ', L, 250, F(800, 76));
+  const f = M[0], l = M[M.length - 1];
+  T(`${fmtDL(f.date)} → ${fmtDL(l.date)} · ${M.length} ölçüm`, L, 296, F(400, 24, 'Barlow'), mut);
+  /* özet kutuları */
+  const fields = MFIELDS.filter(([k]) => M.some(m => m[k] != null && m[k] !== ''));
+  const cols = 4, bwid = (R - L - (cols - 1) * 18) / cols, bh = 150; let y = 340;
+  fields.forEach(([k, lab, u], i) => {
+    const x = L + (i % cols) * (bwid + 18), yy = y + Math.floor(i / cols) * (bh + 18);
+    const last = [...M].reverse().find(m => m[k] != null && m[k] !== ''), first = M.find(m => m[k] != null && m[k] !== '');
+    g.fillStyle = '#f3f6ef'; g.beginPath(); g.roundRect(x, yy, bwid, bh, 18); g.fill();
+    T(lab.toLocaleUpperCase('tr'), x + 20, yy + 40, F(600, 20), mut);
+    T(fmtN(last[k]), x + 20, yy + 100, F(800, 54)); const nw = g.measureText(fmtN(last[k])).width; T(u, x + 26 + nw, yy + 100, F(600, 22, 'Barlow'), mut);
+    if (first !== last) { const d = Math.round((last[k] - first[k]) * 10) / 10, good = GOOD_UP[k] ? d > 0 : d < 0;
+      T(`${d > 0 ? '+' : ''}${fmtN(d)} ${u}`, x + 20, yy + 132, F(800, 24), d === 0 ? mut : good ? '#2f8a3e' : '#c2502c'); }
+  });
+  y += Math.ceil(fields.length / cols) * (bh + 18) + 40;
+  /* tablo (ilk ölçüm + son 5) */
+  const pick = M.length <= 6 ? M : [M[0], ...M.slice(-5)];
+  T('ÖLÇÜM GEÇMİŞİ', L, y, F(800, 30)); y += 24;
+  const c0 = 220, cw = (R - L - c0) / (pick.length + (M.length > 1 ? 1 : 0));
+  g.fillStyle = ink; g.fillRect(L, y + 38, R - L, 3);
+  pick.forEach((m, i) => T(fmtD(m.date) + (i === 0 ? ' (ilk)' : ''), L + c0 + i * cw, y + 28, F(600, 20), mut));
+  if (M.length > 1) T('FARK', L + c0 + pick.length * cw, y + 28, F(600, 20), mut);
+  y += 44;
+  fields.forEach(([k, lab, u]) => {
+    T(`${lab} (${u})`, L, y + 38, F(600, 23, 'Barlow'));
+    pick.forEach((m, i) => T(fmtN(m[k]), L + c0 + i * cw, y + 38, F(400, 23, 'Barlow')));
+    if (M.length > 1) { const a = f[k], b = l[k]; if (a != null && b != null && a !== '' && b !== '') { const d = Math.round((b - a) * 10) / 10, good = GOOD_UP[k] ? d > 0 : d < 0;
+      T(`${d > 0 ? '+' : ''}${fmtN(d)}`, L + c0 + pick.length * cw, y + 38, F(800, 24), d === 0 ? mut : good ? '#2f8a3e' : '#c2502c'); } }
+    g.fillStyle = line; g.fillRect(L, y + 56, R - L, 2); y += 58;
+  });
+  /* kilo grafiği */
+  const ws = M.filter(m => m.weight); if (ws.length > 1 && y < H - 420) {
+    y += 50; T('KİLO', L, y, F(800, 30)); y += 20;
+    const gh = 260, ys = ws.map(m => +m.weight), lo = Math.min(...ys) - .5, hi = Math.max(...ys) + .5, t0 = parseD(ws[0].date), t1 = parseD(ws[ws.length - 1].date);
+    const X = d => L + 40 + (t1 - t0 ? (parseD(d) - t0) / (t1 - t0) : .5) * (R - L - 80), Y = v => y + 20 + (1 - (v - lo) / (hi - lo)) * (gh - 40);
+    g.strokeStyle = line; g.lineWidth = 2; g.strokeRect(L, y, R - L, gh);
+    g.strokeStyle = limeD; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); ws.forEach((m, i) => i ? g.lineTo(X(m.date), Y(+m.weight)) : g.moveTo(X(m.date), Y(+m.weight))); g.stroke();
+    ws.forEach(m => { g.fillStyle = limeD; g.beginPath(); g.arc(X(m.date), Y(+m.weight), 8, 0, 7); g.fill(); T(fmtN(m.weight), X(m.date), Y(+m.weight) - 16, F(600, 20), ink, 'center'); });
+  }
+  T('Sabah, aç karnına ölçüldü · bakiozesmenn.github.io/bell2bell · ilk gongdan son gonga', W / 2, H - 70, F(400, 18, 'Barlow'), mut, 'center');
+  g.fillStyle = lime; g.fillRect(0, H - 24, W, 24);
+  /* JPEG → PDF */
+  const jpg = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
+  const pdf = jpegPdf(new Uint8Array(await jpg.arrayBuffer()), W, H);
+  const name = `BELL2BELL-Olculer-${today()}.pdf`;
+  const file = new File([pdf], name, { type: 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Vücut ölçüleri' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+/* tek JPEG görselden tek sayfalık A4 PDF */
+function jpegPdf(jpg, w, h) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); (Array.isArray(body) ? body : [body]).forEach(put); put('\nendobj\n'); };
+  const PW = 595.28, PH = 841.89, cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, [`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream']);
+  obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  const xref = len;
+  put(`xref\n0 6\n0000000000 65535 f \n${[1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
 /* ---------- haftalık PDF ---------- */
 const pdfUrl = n => `pdf/bell2bell-hafta-${n}.pdf`;
 function pdfButtons(wk) {
@@ -328,7 +513,7 @@ function renderProgram() {
     return `<div class="wk ${now ? 'now' : ''}"><span class="n">${w.n}</span><div class="grow"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(w.title)}${now ? ' · bu hafta' : ''}</b><span class="sm mut">${fmtD(s0)} – ${fmtD(addDays(s0, 6))}</span></div><div class="sm">${esc(w.text)}</div></div></div>`;
   }).join('')}<div class="wk"><span class="n">✓</span><div class="grow"><div class="row" style="justify-content:space-between;gap:8px"><b>Ölçüm ve aylık değerlendirme</b><span class="sm mut">${fmtD(MEASURE_DAY)}</span></div><div class="sm">Sabah aç karnına kilo ve ölçüler — Kayıt sekmesinden gir.</div></div></div></div>`;
 
-  h += `<h2 class="h2">Haftalık PDF <small>program + beslenme</small></h2>${pdfButtons(wk)}`;
+  h += `<h2 class="h2">Haftalık PDF <small>antrenman + beslenme</small></h2>${pdfButtons(wk)}`;
   h += `<div class="seg days" style="margin-top:22px">${ROTATION.map(k => `<button data-act="progDay" data-v="${k}" data-day="${k}" class="${k === day ? 'on' : ''}">${k}</button>`).join('')}</div>`;
   h += `<div data-day="${day}"><h2 class="h2" style="margin-top:18px">${esc(D.title)} <small>~${D.min} dk · ${D.items.length} hareket</small></h2>`;
 
@@ -426,7 +611,7 @@ function renderLog() {
   }
 
   /* ölçüler */
-  h += `<h2 class="h2">Ölçüler <small><button class="link" data-act="meas">+ ölçü ekle</button></small></h2>${measHtml()}`;
+  h += `<h2 class="h2">Koça eşitleme</h2>${syncCard()}`;
 
   /* rekorlar */
   const rec = records();
@@ -578,7 +763,7 @@ function saveWorkout() {
   const items = A.items.map(it => ({ ex: it.ex, reps: it.reps, sets: it.sets.filter(x => x.done).map(({ kg, reps }) => ({ kg, reps, done: true })) })).filter(it => it.sets.length);
   S.sessions.push({ id: 's' + Date.now().toString(36), day: A.day, date: dstr(new Date(A.start)), week: A.week, start: A.start, end: Date.now(), items, rpe: pendingRpe, note: ($('#woNote') || {}).value || '' });
   S.active = null; S.tab = 'today'; pendingRpe = null;
-  save(); stopRest(); closeSheet(); keepAwake(false); render();
+  save(); stopRest(); closeSheet(); keepAwake(false); render(); queueSync(0);
   toast('Kaydedildi 💪');
 }
 
@@ -672,7 +857,7 @@ function saveMeas() {
   if (!any) { toast('En az bir ölçü gir'); return; }
   const i = S.meas.findIndex(m => m.date === date);
   if (i >= 0) S.meas[i] = { ...S.meas[i], ...e }; else S.meas.push(e);
-  save(); closeSheet(); render(true); toast('Ölçü kaydedildi');
+  save(); closeSheet(); render(true); toast('Ölçü kaydedildi'); queueSync(0);
 }
 function measListSheet() {
   const M = [...S.meas].sort((a, b) => b.date.localeCompare(a.date));
@@ -743,10 +928,10 @@ function onAct(e) {
       break;
     case 'water': {
       const i = +el.dataset.i, w = S.water[t] || 0;
-      S.water[t] = (i + 1 === w) ? i : i + 1; save(); render(true); break;
+      S.water[t] = (i + 1 === w) ? i : i + 1; save(); render(true); queueSync(); break;
     }
     case 'morning': {
-      const m = S.morning[t] || (S.morning[t] = {}), k = el.dataset.k; m[k] = !m[k]; save();
+      const m = S.morning[t] || (S.morning[t] = {}), k = el.dataset.k; m[k] = !m[k]; save(); queueSync();
       const wasAll = el.closest('.morning').classList.contains('all');
       if (morningDone(t) !== wasAll) render(true); else el.classList.toggle('on', !!m[k]);
       if (m[k] && MORNING.items[+k.split('-')[0]].ex === 'plank') startRest(60, 'Plank · 60 sn');
@@ -766,17 +951,27 @@ function onAct(e) {
     case 'meas': measSheet(); break;
     case 'saveMeas': saveMeas(); break;
     case 'measList': measListSheet(); break;
-    case 'delMeas': S.meas = S.meas.filter(m => m.date !== el.dataset.d); save(); closeSheet(); render(true); break;
+    case 'delMeas': S.meas = S.meas.filter(m => m.date !== el.dataset.d); save(); closeSheet(); render(true); queueSync(); break;
     case 'sess': sessSheet(el.dataset.id); break;
     case 'delSess': {
       const id = el.dataset.id;
-      confirmSheet('Antrenmanı sil', 'Bu kayıt kalıcı olarak silinecek.', 'Sil', () => { S.sessions = S.sessions.filter(s => s.id !== id); save(); render(true); }, true);
+      confirmSheet('Antrenmanı sil', 'Bu kayıt kalıcı olarak silinecek.', 'Sil', () => { S.sessions = S.sessions.filter(s => s.id !== id); save(); render(true); queueSync(); }, true);
       break;
     }
     case 'export': exportData(); break;
     case 'import': $('#fileIn').click(); break;
     case 'credits': creditsSheet(); break;
     case 'music': musicSheet(); break;
+    case 'syncSetup': syncSheet(); break;
+    case 'syncSave': {
+      const v = ($('#syncToken') || {}).value || '';
+      if (v.trim()) setToken(v.trim());
+      closeSheet(); S.syncDirty = true; save(); render(true); doSync(true); break;
+    }
+    case 'syncNow': S.syncDirty = true; save(); doSync(true); break;
+    case 'syncForget': confirmSheet('Anahtarı sil', 'Bu telefon kayıtları göndermeyi bırakır. Depodaki kayıtlar silinmez.', 'Sil', () => { setToken(''); render(true); }, true); break;
+    case 'measPdf': measPdf(); break;
+    case 'measAll': measListSheet(); break;
     /* antrenman */
     case 'ck': {
       const row = el.closest('.set'), i = +row.dataset.i, k = +row.dataset.k, it = S.active.items[i], x = it.sets[k];
@@ -829,6 +1024,7 @@ document.addEventListener('visibilitychange', () => {
     if (S.active) keepAwake(true);
     if (rest) drawRest();
     if (swReg) swReg.update().catch(() => {});
+    if (S.syncDirty) queueSync(500);
     /* gün değiştiyse ekranı tazele */
     if (!S.active && view.dataset.date !== today()) render(true);
   }
@@ -859,4 +1055,5 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 })();
 
 render();
+if (S.syncDirty && getToken()) queueSync(1500);
 if (S.active) { keepAwake(true); }
