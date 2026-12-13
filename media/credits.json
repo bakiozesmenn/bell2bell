@@ -1,0 +1,170 @@
+{
+ "bench": {
+  "src": "wger.de",
+  "name": "Benchpress Dumbbells",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/75/view/"
+ },
+ "incline": {
+  "src": "wger.de",
+  "name": "Incline Bench Press - Dumbbell",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/537/view/"
+ },
+ "sh_press": {
+  "src": "wger.de",
+  "name": "Shoulder Press, Dumbbells",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/567/view/"
+ },
+ "lateral": {
+  "src": "wger.de",
+  "name": "Lateral Raises",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/348/view/"
+ },
+ "pushdown": {
+  "src": "wger.de",
+  "name": "Single-arm cable pushdown",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/1969/view/"
+ },
+ "bulgarian": {
+  "src": "wger.de",
+  "name": "Bulgarian Squat with Dumbbells",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/1706/view/"
+ },
+ "rdl": {
+  "src": "wger.de",
+  "name": "Romanian Deadlift",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/507/view/"
+ },
+ "hip_thrust": {
+  "src": "wger.de",
+  "name": "Hip Thrust",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/294/view/"
+ },
+ "row1": {
+  "src": "wger.de",
+  "name": "Bent Over Dumbbell Rows (Single Arm)",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/81/view/"
+ },
+ "rev_fly": {
+  "src": "wger.de",
+  "name": "Bent-over Lateral Raises",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/82/view/"
+ },
+ "db_curl": {
+  "src": "wger.de",
+  "name": "Alternating Biceps Curls With Dumbbell",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/1192/view/"
+ },
+ "band_curl": {
+  "src": "wger.de",
+  "name": "Biceps Curl With Cable",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/95/view/"
+ },
+ "oh_ext": {
+  "src": "wger.de",
+  "name": "Overhead Cable Tricep Extension",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/1513/view/"
+ },
+ "chest_fly": {
+  "src": "wger.de",
+  "name": "Seated Cable chest fly",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/1922/view/"
+ },
+ "hammer": {
+  "src": "wger.de",
+  "name": "Hammer Curls",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/272/view/"
+ },
+ "pushup": {
+  "src": "free-exercise-db",
+  "name": "Pushups",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "close_pushup": {
+  "src": "free-exercise-db",
+  "name": "Push-Ups - Close Triceps Position",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "plank": {
+  "src": "free-exercise-db",
+  "name": "Plank",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "leg_raise": {
+  "src": "free-exercise-db",
+  "name": "Flat Bench Lying Leg Raise",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "dead_bug": {
+  "src": "free-exercise-db",
+  "name": "Dead Bug",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "cs_row": {
+  "src": "free-exercise-db",
+  "name": "Dumbbell Incline Row",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "band_pulldown": {
+  "src": "free-exercise-db",
+  "name": "Kneeling Single-Arm High Pulley Row",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "ext_rot": {
+  "src": "free-exercise-db",
+  "name": "External Rotation with Band",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "arm_circles": {
+  "src": "free-exercise-db",
+  "name": "Arm Circles",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
+ }
+}
