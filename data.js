@@ -4,7 +4,7 @@
    Kullanıcının kayıtları (setler, ölçüler, su) telefonda saklanır, bu dosyadan etkilenmez.
    ===================================================================== */
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 /* Programın başlangıcı (Pazartesi). Hafta numarası buna göre hesaplanır. */
 const PROGRAM_START = '2026-12-14';
@@ -51,6 +51,11 @@ const EX = {
     name: 'Lateral raise + yarım tekrar', yt: 'lateral raise partials', media: 'lateral', muscle: 'Yan omuz',
     cues: ['12–15 tam tekrar → 10 sn bekle → 8–10 yarım tekrar (alt yarı).', 'Yükü düşük tut; hedef yanma.', 'Gövdeyi sallama.'],
     side: 'Önce sol (kayışla), sonra sağ.', perSide: true,
+  },
+  db_fly: {
+    name: 'Dambıl fly', yt: 'dumbbell fly', media: 'db_fly', muscle: 'Göğüs (esneme vurgulu)',
+    cues: ['Düz bench, dambıllar göğsün üstünde, avuçlar birbirine bakar.', 'Dirsekler hafif bükük ve sabit; kolları yay çizerek yana aç.', 'Göğüste esneme hissedince dur (omuz hizasının altına inme), kucaklar gibi yukarı getir.'],
+    side: 'Sol dambılı kayışla sabitle. Hafif başla; iki kol aynı hızda insin.',
   },
   pushup: {
     name: 'Şınav', yt: 'push up', media: 'pushup', muscle: 'Göğüs · triceps · core', bw: true,
@@ -176,9 +181,9 @@ const DAYS = {
     items: [
       { ex: 'bench', sets: 4, reps: '8-12', rest: 120 },
       { ex: 'incline', sets: 3, reps: '10-12', rest: 90 },
+      { ex: 'db_fly', sets: 3, reps: '12-15', rest: 60 },
       { ex: 'sh_press', sets: 3, reps: '8-12', rest: 90 },
       { ex: 'lateral', sets: 4, reps: '12-20', rest: 60 },
-      { ex: 'pushup', sets: 2, reps: 'RIR 2', rest: 60 },
       { ex: 'pushdown', sets: 3, reps: '12-15', rest: 45 },
     ],
   },
