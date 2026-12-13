@@ -1,4 +1,6 @@
-# Hacim
+# BELL2BELL
+
+_İlk gongdan son gonga._
 
 Kişisel antrenman ve beslenme takip uygulaması. iPhone'da Safari'den **Paylaş → Ana Ekrana Ekle** ile uygulama gibi kurulur, internetsiz de çalışır.
 

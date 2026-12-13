@@ -1,11 +1,11 @@
-/* HACİM service worker
+/* BELL2BELL service worker
    - Uygulama dosyaları: önce ağ (güncel sürüm hemen gelsin), ağ yoksa önbellek.
    - Videolar ve fontlar: önce önbellek (spor salonunda internetsiz de oynasın).
    Yeni sürüm yayınlarken VERSION'ı artır. */
-const VERSION = 'hacim-1.5.0';
+const VERSION = 'b2b-1.5.0';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'manifest.webmanifest', 'fonts/fonts.css',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
-const MEDIA = 'hacim-media-v2';
+const MEDIA = 'b2b-media-v1';
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {

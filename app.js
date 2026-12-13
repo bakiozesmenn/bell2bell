@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   HACİM — uygulama mantığı
+   BELL2BELL — uygulama mantığı
    Veriler yalnızca bu cihazda (localStorage) saklanır.
    ===================================================================== */
 
@@ -9,13 +9,14 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------------- durum ---------------- */
-const KEY = 'hacim.v1';
+const KEY = 'bell2bell.v1';
+const OLD_KEY = 'hacim.v1'; /* uygulamanın eski adı; varsa kayıtlar taşınır */
 function defaults() {
   return { sessions: [], active: null, water: {}, meas: [], shop: {}, prep: {}, office: {}, morning: {}, tab: 'today', progDay: null, foodMode: null };
 }
 function load() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
     if (raw) return Object.assign(defaults(), JSON.parse(raw));
   } catch (e) { /* bozuk veri: varsayılanla devam */ }
   return defaults();
@@ -416,7 +417,7 @@ function renderLog() {
       <button class="btn sm ghost" data-act="export">Yedek indir</button>
       <button class="btn sm ghost" data-act="import">Yedek yükle</button>
       <button class="btn sm ghost" data-act="credits">Video kaynakları</button></div></div>
-    <div class="foot">Hacim v${APP_VERSION}</div>`;
+    <div class="foot">BELL2BELL v${APP_VERSION} · ilk gongdan son gonga</div>`;
   view.innerHTML = h;
 }
 
@@ -673,10 +674,10 @@ async function creditsSheet() {
 
 /* ---------- yedek ---------- */
 function exportData() {
-  const data = { app: 'hacim', v: 1, exported: new Date().toISOString(), sessions: S.sessions, meas: S.meas, water: S.water };
+  const data = { app: 'bell2bell', v: 1, exported: new Date().toISOString(), sessions: S.sessions, meas: S.meas, water: S.water };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = `hacim-yedek-${today()}.json`;
+  a.href = URL.createObjectURL(blob); a.download = `bell2bell-yedek-${today()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -685,12 +686,12 @@ $('#fileIn').addEventListener('change', async e => {
   if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (d.app !== 'hacim' || !Array.isArray(d.sessions)) throw new Error('format');
+    if (!['bell2bell', 'hacim'].includes(d.app) || !Array.isArray(d.sessions)) throw new Error('format');
     confirmSheet('Yedeği yükle', `${d.sessions.length} antrenman ve ${(d.meas || []).length} ölçüm yüklenecek. Bu telefondaki mevcut kayıtların yerini alır.`, 'Yükle', () => {
       S.sessions = d.sessions; S.meas = d.meas || []; S.water = d.water || {};
       save(); render(); toast('Yedek yüklendi');
     });
-  } catch (err) { toast('Bu dosya bir Hacim yedeği değil'); }
+  } catch (err) { toast('Bu dosya bir BELL2BELL yedeği değil'); }
 });
 
 /* ---------------- olaylar ---------------- */
