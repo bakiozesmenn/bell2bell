@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>BELL2BELL — Haftalık program</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* Yazdırma / PDF sayfası: tools/make-pdf.sh bu sayfadan haftalık PDF üretir (print.html?w=1…4) */
+  @page { size: A4; margin: 12mm 12mm 14mm; }
+  :root { --ink: #111512; --mut: #5d665f; --line: #d9ded6; --lime: #b8f019; --limeD: #6f9a00; --soft: #f3f6ef; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); font: 10.5pt/1.4 'Barlow', system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .disp { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+  .top { display: flex; align-items: center; gap: 10px; border-bottom: 2.5px solid var(--ink); padding-bottom: 8px; margin-bottom: 14px; }
+  .top img { width: 34px; height: 34px; border-radius: 8px; }
+  .top .brand { font: 800 18pt/1 'Barlow Condensed'; letter-spacing: .1em; }
+  .top .brand b { color: var(--limeD); }
+  .top .meta { margin-left: auto; text-align: right; font: 600 9pt/1.3 'Barlow Condensed'; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+  h1 { font: 800 34pt/.95 'Barlow Condensed'; text-transform: uppercase; margin: 0 0 4px; }
+  h2 { font: 800 15pt/1 'Barlow Condensed'; text-transform: uppercase; letter-spacing: .03em; margin: 14px 0 6px; display: flex; align-items: baseline; gap: 8px; }
+  h2 small { font: 500 9pt 'Barlow'; text-transform: none; color: var(--mut); letter-spacing: 0; }
+  .lead { color: var(--mut); margin: 0; }
+  .hl { display: inline-block; background: var(--lime); padding: 1px 7px; border-radius: 4px; font: 800 10pt 'Barlow Condensed'; letter-spacing: .06em; text-transform: uppercase; }
+  .box { border: 1.5px solid var(--ink); border-radius: 10px; padding: 10px 12px; }
+  .soft { background: var(--soft); border-radius: 10px; padding: 10px 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font: 700 8pt 'Barlow Condensed'; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); padding: 4px 6px; border-bottom: 1.5px solid var(--ink); }
+  td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .cal td { padding: 4px 6px; }
+  .cal td:first-child { font-weight: 700; width: 24%; }
+  .rules { font-size: 9pt; } .rules li { margin: 1px 0; }
+  .road td { padding: 4px 6px; font-size: 9pt; }
+  .letter { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font: 800 12pt/1 'Barlow Condensed'; color: #111; margin-right: 6px; vertical-align: middle; }
+  .dA { background: #ccff3d; } .dB { background: #ff9d78; } .dC { background: #8fd8ff; } .dD { background: #cdb9ff; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  ul.plain { margin: 0; padding-left: 16px; } ul.plain li { margin: 2px 0; }
+
+  /* gün sayfası */
+  .dayhead { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 6px; }
+  .dayhead .big { width: 64px; height: 64px; border-radius: 14px; display: grid; place-items: center; font: 800 46pt/1 'Barlow Condensed'; }
+  .ex td { padding: 5px 6px; }
+  .ex .th { width: 96px; }
+  .ex .th img { width: 92px; height: 54px; object-fit: cover; border-radius: 6px; display: block; background: #eee; }
+  .ex .nm { font: 800 12.5pt/1.05 'Barlow Condensed'; text-transform: uppercase; }
+  .ex .mu { font-size: 8.5pt; color: var(--mut); }
+  .ex .cue { font-size: 8.5pt; margin-top: 3px; }
+  .ex .side { font-size: 8pt; color: var(--limeD); margin-top: 2px; }
+  .ex .dose { white-space: nowrap; font: 800 12pt/1.1 'Barlow Condensed'; }
+  .ex .dose small { display: block; font: 600 8pt 'Barlow'; color: var(--mut); }
+  .log { display: flex; flex-wrap: wrap; gap: 4px; width: 172px; }
+  .log span { display: inline-flex; align-items: center; gap: 2px; font: 600 7.5pt 'Barlow'; color: var(--mut); border: 1px solid var(--line); border-radius: 5px; padding: 3px 4px; width: 84px; height: 22px; }
+  .log span b { color: var(--ink); font: 800 8pt 'Barlow Condensed'; margin-right: 2px; }
+  .notes { height: 46px; border: 1px dashed var(--line); border-radius: 8px; margin-top: 10px; padding: 6px 8px; font-size: 8pt; color: var(--mut); }
+
+  /* beslenme */
+  .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .macros div { background: var(--soft); border-radius: 10px; padding: 8px 10px; }
+  .macros b { display: block; font: 800 20pt/1 'Barlow Condensed'; }
+  .macros span { font: 700 8pt 'Barlow Condensed'; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+  .meal td:first-child { width: 22%; font: 700 9pt 'Barlow Condensed'; letter-spacing: .06em; text-transform: uppercase; }
+  .meal td:last-child { width: 15%; text-align: right; font: 800 11pt 'Barlow Condensed'; white-space: nowrap; }
+  .meal .note { font-size: 8.5pt; color: var(--mut); }
+  .tot td { border-bottom: 0; font: 800 11pt 'Barlow Condensed' !important; }
+  .chk { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 18px; }
+  .chk li { break-inside: avoid; padding: 2px 0; display: flex; gap: 8px; align-items: center; }
+  .chk li::before { content: ''; width: 11px; height: 11px; border: 1.5px solid var(--ink); border-radius: 3px; flex: none; }
+  .foot { margin-top: 14px; font-size: 7.5pt; color: var(--mut); text-align: center; }
+  @media screen { body { background: #888; } .page { background: #fff; width: 210mm; min-height: 297mm; margin: 10px auto; padding: 12mm; } }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script src="data.js"></script>
+<script>
+'use strict';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return dstr(d); };
+const MON = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const WDL = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const fd = s => { const d = parseD(s); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+const EN_WORDS = new Set(['raise', 'triceps', 'split', 'hip', 'deadlift', 'lying', 'bulgarian', 'romanian', 'pulldown', 'press', 'curl', 'fly', 'row', 'bench', 'lat', 'plank', 'dead', 'bug', 'hammer', 'leg', 'chest', 'reverse', 'overhead', 'pushdown', 'thrust', 'squat', 'lateral', 'pull', 'face', 'crunch']);
+const up = n => n.split(' ').map(w => EN_WORDS.has(w.toLowerCase().replace(/[^a-z]/g, '')) ? w.toUpperCase() : w.toLocaleUpperCase('tr')).join(' ');
+
+const w = Math.min(PROGRAM_WEEKS, Math.max(1, +(new URLSearchParams(location.search).get('w') || 1)));
+const WK = WEEKS[w - 1];
+const ws = addDays(PROGRAM_START, (w - 1) * 7), we = addDays(ws, 6);
+const setsFor = (it, i) => it.sets + (WK.extraSets && i < WK.extraSets && !EX[it.ex].cardio ? 1 : 0);
+const dateOfDay = k => { for (let i = 0; i < 7; i++) { const d = addDays(ws, i); if (SCHEDULE[parseD(d).getDay()] === k) return d; } return ws; };
+const head = sub => `<div class="top"><img src="icons/icon.svg" alt=""><span class="brand">BELL<b>2</b>BELL</span>
+  <span class="meta">Hafta ${w} / ${PROGRAM_WEEKS} · ${esc(WK.title)}<br>${fd(ws)} – ${fd(we)}${sub ? ' · ' + esc(sub) : ''}</span></div>`;
+
+let h = '';
+
+/* 1 — kapak + haftanın planı */
+h += `<section class="page">${head('')}
+  <h1>Hafta ${w}: ${esc(WK.title)}</h1>
+  <p class="lead">${fd(ws)} – ${fd(we)} · her seti <b>${WK.rir} tekrar kala</b> bitir</p>
+  <div class="box" style="margin-top:12px"><span class="hl">Bu haftanın kuralı</span><div style="margin-top:6px;font-size:11.5pt">${esc(WK.text)}</div></div>
+  <h2>Haftalık takvim</h2>
+  <table class="cal"><tr><th>Gün</th><th>Antrenman</th><th>Sabah</th><th>Akşam yemeği</th></tr>
+  ${Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), wd = parseD(d).getDay(), k = SCHEDULE[wd], dn = NUTRITION.dinners[((Math.round((parseD(d) - parseD(PROGRAM_START)) / 864e5) % 7) + 7) % 7];
+    return `<tr><td>${WDL[wd]} <span style="color:var(--mut);font-weight:500">${fd(d)}</span></td>
+      <td>${k ? `<span class="letter d${k}">${k}</span>${esc(DAYS[k].title)} <span style="color:var(--mut)">~${DAYS[k].min} dk</span>` : '<span style="color:var(--mut)">Dinlenme · yürüyüş</span>'}</td>
+      <td>${MORNING.days.includes(wd) ? 'Şınav + plank' : '—'}</td><td>${esc(dn.title)}</td></tr>`; }).join('')}
+  </table>
+  <div class="grid2" style="margin-top:14px">
+    <div class="soft"><span class="hl">Sabah rutini · Çar Per Cum</span>
+      <ul class="plain" style="margin-top:6px"><li>1 dk kol çevirme</li>${MORNING.items.map(it => `<li><b>${esc(EX[it.ex].name)}</b> — ${it.sets} × ${esc(it.reps)}</li>`).join('')}</ul>
+      <div style="font-size:8.5pt;color:var(--mut);margin-top:6px">${esc(MORNING.note)}</div></div>
+    <div class="soft"><span class="hl">Isınma · her antrenman</span>
+      <ul class="plain" style="margin-top:6px">${WARMUP.map(x => `<li>${esc(x.t)}</li>`).join('')}</ul></div>
+  </div>
+  <h2>Kurallar</h2>
+  <ul class="plain rules">${RULES.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+  <h2>4 haftalık yol <small>ölçüm ${fd(MEASURE_DAY)}</small></h2>
+  <table class="road">${WEEKS.map(x => `<tr ${x.n === w ? 'style="background:#f1fbd6"' : ''}><td style="width:12%"><b class="disp">Hafta ${x.n}</b></td><td style="width:22%">${fd(addDays(PROGRAM_START, (x.n - 1) * 7))} – ${fd(addDays(PROGRAM_START, (x.n - 1) * 7 + 6))}</td><td><b>${esc(x.title)}:</b> ${esc(x.text)}</td></tr>`).join('')}</table>
+  <div class="foot">bakiozesmenn.github.io/bell2bell · ilk gongdan son gonga</div>
+</section>`;
+
+/* 2–5 — gün sayfaları */
+for (const k of ROTATION) {
+  const D = DAYS[k], d = dateOfDay(k);
+  h += `<section class="page">${head(`${k} günü`)}
+    <div class="dayhead"><div class="big d${k}">${k}</div><div><h1 style="margin:0">${esc(D.title)}</h1>
+      <p class="lead">${WDL[parseD(d).getDay()]}, ${fd(d)} · ~${D.min} dk · her seti ${WK.rir} tekrar kala bitir</p></div></div>
+    <table class="ex"><tr><th></th><th>Hareket</th><th>Hedef</th><th>Kayıt (kg × tekrar)</th></tr>
+    ${D.items.map((it, i) => { const ex = EX[it.ex], n = setsFor(it, i);
+      return `<tr><td class="th">${ex.media ? `<img src="media/thumbs/${ex.media}.jpg" alt="">` : `<div style="width:92px;height:58px;border-radius:6px;background:var(--soft);display:grid;place-items:center;font:800 9pt 'Barlow Condensed'">Z2 KARDİYO</div>`}</td>
+        <td><div class="nm">${i + 1}. ${esc(up(ex.name))}</div><div class="mu">${esc(ex.muscle)}${ex.perSide ? ' · tek taraf, soldan başla' : ''}</div>
+          <div class="cue">${esc((ex.cues || [])[0] || '')}</div>${ex.side ? `<div class="side">${esc(ex.side)}</div>` : ''}</td>
+        <td class="dose">${n} × ${esc(it.reps)}${it.rest ? `<small>${it.rest} sn dinlen</small>` : ''}${it.optional ? '<small>opsiyonel</small>' : ''}</td>
+        <td><div class="log">${Array.from({ length: ex.cardio ? 1 : n }, (_, s) => `<span><b>${ex.cardio ? 'dk' : s + 1}</b>${ex.bw || ex.timed || ex.cardio ? '' : '___ ×'} ___</span>`).join('')}</div></td></tr>`; }).join('')}
+    </table>
+    ${D.items.length < 9 ? '<div class="notes">Not · enerji · ağrı · rekor:</div>' : ''}
+    <div class="foot">Videolar ve geçmiş değerler uygulamada: bakiozesmenn.github.io/bell2bell</div>
+  </section>`;
+}
+
+/* 6 — beslenme planı */
+const N = NUTRITION, T = N.targets;
+const mealRows = list => { let k = 0, p = 0; const rows = list.map(m => { k += m.kcal; p += m.p; const items = m.dinner ? ['Haftalık takvimdeki akşam yemeği'] : (m.items || []);
+  return `<tr><td>${esc(m.meal)}${m.time ? `<div style="font:500 8pt Barlow;color:var(--mut);text-transform:none">${esc(m.time)}</div>` : ''}</td><td><b>${esc(m.dinner ? 'Akşam yemeği (rotasyon)' : m.title)}</b> — ${items.map(esc).join(', ')}${m.note ? `<div class="note">${esc(m.note)}</div>` : ''}</td><td>${m.p} g<div style="font:500 8pt Barlow;color:var(--mut)">${m.kcal} kcal</div></td></tr>`; }).join('');
+  return rows + `<tr class="tot"><td>Toplam</td><td></td><td>${p} g · ${k} kcal</td></tr>`; };
+h += `<section class="page">${head('Beslenme')}
+  <h1>Beslenme planı</h1><p class="lead">Recomp: kas kazan, yağ oranını düşür · ${esc(N.shopping.budget)}</p>
+  <div class="macros" style="margin-top:12px"><div><b>${T.kcal}</b><span>kcal</span></div><div style="background:#eefbc9"><b>${T.protein} g</b><span>Protein</span></div><div><b>${T.carb} g</b><span>Karbonhidrat</span></div><div><b>${T.fat} g</b><span>Yağ</span></div></div>
+  <h2>Ev günü</h2><table class="meal">${mealRows(N.home)}</table>
+  <h2>Ofis günü <small>kahvaltı yok, öğle dışarıda</small></h2><table class="meal">${mealRows(N.office)}</table>
+  <div class="foot">Su: günde ~3 L (${N.water} bardak) · Kreatin: 5 g / gün</div>
+</section>`;
+
+/* 7 — akşamlar, hazırlık, alışveriş */
+h += `<section class="page">${head('Beslenme')}
+  <h2 style="margin-top:0">Bu haftanın akşam yemekleri</h2>
+  <table>${Array.from({ length: 7 }, (_, i) => { const d = addDays(ws, i), dn = N.dinners[((Math.round((parseD(d) - parseD(PROGRAM_START)) / 864e5) % 7) + 7) % 7];
+    return `<tr><td style="width:28%"><b>${WDL[parseD(d).getDay()]}</b> <span style="color:var(--mut)">${fd(d)}</span></td><td><b>${esc(dn.title)}</b> · ${esc(dn.side)}</td></tr>`; }).join('')}</table>
+  <div class="grid2" style="margin-top:6px">
+    <div><h2>Pazar hazırlığı <small>~45 dk</small></h2><ul class="chk" style="columns:1">${N.prep.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>
+    <div><h2>Notlar</h2><ul class="plain" style="font-size:8.5pt">${N.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>
+  </div>
+  <h2>Alışveriş listesi <small>her hafta</small></h2><ul class="chk">${N.shopping.weekly.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  <h2>2–4 haftada bir</h2><ul class="chk" style="columns:3">${N.shopping.monthly.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="foot">BELL2BELL v${APP_VERSION} · ilk gongdan son gonga</div>
+</section>`;
+
+document.getElementById('out').innerHTML = h;
+document.title = `BELL2BELL — Hafta ${w}`;
+</script>
+</body>
+</html>

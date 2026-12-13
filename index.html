@@ -31,12 +31,17 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="splashing">
+
+<div class="splash" id="splash" aria-hidden="true">
+  <img class="sp-logo" src="icons/icon.svg" alt="">
+  <div class="sp-word">BELL<b>2</b>BELL</div>
+  <p class="sp-quote" id="spQuote"></p>
+  <div class="sp-bell"><i></i><i></i><i></i></div>
+</div>
 
 <header class="top" id="top">
-  <div class="mark" aria-hidden="true">
-    <svg viewBox="0 0 64 64"><path d="M8 32h48"/><path d="M18 18v28M46 18v28"/><path d="M10 24v16M54 24v16"/></svg>
-  </div>
+  <img class="mark" src="icons/icon.svg" alt="" aria-hidden="true">
   <span class="word">BELL<b>2</b>BELL</span>
   <span class="chip" id="weekChip"></span>
 </header>

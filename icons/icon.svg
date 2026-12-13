@@ -1,9 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Merdivenlerin tepesinde kollar havada: sabah güneşinin önünde -->
   <rect width="512" height="512" fill="#0a0c0b"/>
-  <circle cx="256" cy="256" r="196" fill="#ccff3d"/>
-  <g fill="none" stroke="#0a0c0b" stroke-linecap="round">
-    <path d="M118 256h276" stroke-width="34"/>
-    <path d="M180 166v180M332 166v180" stroke-width="52"/>
-    <path d="M126 206v100M386 206v100" stroke-width="40"/>
+  <circle cx="256" cy="236" r="178" fill="#ccff3d"/>
+  <!-- basamaklar -->
+  <g fill="#0a0c0b" stroke="#ccff3d" stroke-width="7">
+    <rect x="150" y="322" width="212" height="40"/>
+    <rect x="108" y="362" width="296" height="40"/>
+    <rect x="66" y="402" width="380" height="40"/>
+    <rect x="24" y="442" width="464" height="70"/>
+  </g>
+  <!-- figür -->
+  <g fill="none" stroke="#0a0c0b" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 208v62" stroke-width="40"/>
+    <path d="M256 268l-26 56M256 268l26 56" stroke-width="24"/>
+    <path d="M244 208l-48-76M268 208l48-76" stroke-width="22"/>
+  </g>
+  <g fill="#0a0c0b">
+    <circle cx="256" cy="166" r="24"/>
+    <circle cx="192" cy="124" r="17"/>
+    <circle cx="320" cy="124" r="17"/>
   </g>
 </svg>

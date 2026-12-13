@@ -4,9 +4,41 @@
    Kullanıcının kayıtları (setler, ölçüler, su) telefonda saklanır, bu dosyadan etkilenmez.
    ===================================================================== */
 
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 
 /* Programın başlangıcı (Pazartesi). Hafta numarası buna göre hesaplanır. */
+/* Açılış cümleleri — her açılışta biri gösterilir */
+const QUOTES = [
+  'Gong çalana kadar bırakma.',
+  'Bir raunt daha. Her zaman bir raunt daha.',
+  'Merdivenler seni bekliyor. Bugün bir basamak.',
+  'Düşmek var, kalkmak var. Sen kalkanlardansın.',
+  'Şampiyonluk kimse bakmıyorken kazanılır.',
+  'Soğuk sabah, sıcak kaslar. Kalk.',
+  'Bugünkü set, 11 Ocak\'taki aynada görünecek.',
+  'Yavaş ilerle ama durma.',
+  'Rakibin dünkü sensin.',
+  'Son set karakter setidir.',
+  'Ter bugün, güç yarın.',
+  'Ringe çık. Gerisi gelir.',
+  'Her tekrar bir basamak. Zirvede kollarını kaldıracaksın.',
+  'Ağırlık hafif olabilir, irade ağır.',
+  'Kimse senin yerine koşmayacak.',
+  'Yorulunca değil, bitince bırakırsın.',
+];
+
+/* Antrenman müziği — YouTube Music aramaları (uygulamada açılır) */
+const MUSIC = [
+  { title: 'Rocky — Orijinal Soundtrack', sub: 'Bill Conti · Gonna Fly Now, Going the Distance', q: 'Rocky original soundtrack Bill Conti', rocky: true },
+  { title: 'Rocky Antrenman Montajları', sub: 'Merdiven koşusu, et dolabı, sabah 5', q: 'Rocky training montage music', rocky: true },
+  { title: 'Rocky IV — 80\'ler Synth', sub: 'Hearts on Fire, No Easy Way Out, Training Montage', q: 'Rocky IV soundtrack', rocky: true },
+  { title: 'Eye of the Tiger & 80\'ler Rock', sub: 'Survivor ve dönemin ring marşları', q: 'Eye of the Tiger 80s workout rock playlist', rocky: true },
+  { title: 'Rocky Balboa & Creed', sub: 'Yeni nesil ring müzikleri', q: 'Creed soundtrack workout', rocky: true },
+  { title: 'Boks Antrenmanı Hip Hop', sub: 'Ağır bas, sabit tempo', q: 'boxing workout hip hop playlist' },
+  { title: 'Gym Phonk', sub: 'Son setler için', q: 'gym phonk playlist' },
+  { title: 'Türkçe Rap — Antrenman', sub: 'Yerli enerji', q: 'Türkçe rap antrenman playlist' },
+];
+
 const PROGRAM_START = '2026-12-14';
 const PROGRAM_WEEKS = 4;
 const MEASURE_DAY = '2027-01-11';

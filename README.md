@@ -15,6 +15,14 @@ Kişisel antrenman ve beslenme takip uygulaması. iPhone'da Safari'den **Paylaş
 Program ve beslenme `data.js` içinde. Değişiklikten sonra `sw.js` içindeki `VERSION` artırılıp gönderilir;
 telefon bir sonraki açılışta yeni sürümü yükler. Kayıtlar telefonda (localStorage) saklanır, güncellemeden etkilenmez.
 
+## Haftalık PDF
+
+`print.html?w=1…4` yazdırma sayfasından üretilir; data.js her değiştiğinde:
+
+```bash
+bash tools/make-pdf.sh
+```
+
 ## Yerelde çalıştırma
 
 ```bash

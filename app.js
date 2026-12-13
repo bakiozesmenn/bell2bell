@@ -250,6 +250,9 @@ function renderToday() {
   h += `</div><div class="mut sm" style="margin-top:8px"><span class="sun on" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>sabah şınav + plank günleri</div>`;
   h += `<div class="card" style="margin-top:10px"><div class="lbl">Hafta ${wk.n} · ${esc(wk.title)}</div><div style="margin-top:6px">${esc(wk.text)}</div></div>`;
 
+  /* müzik */
+  h += `<h2 class="h2">Müzik <small>YouTube Music</small></h2>${musicHtml(true)}`;
+
   /* su */
   const w = S.water[t] || 0, wt = NUTRITION.water;
   h += `<h2 class="h2">Su <small>${w} / ${wt} bardak · ${(w * 0.25).toFixed(1).replace('.', ',')} L</small></h2>
@@ -279,6 +282,29 @@ function mealsHtml(list, date, compact) {
   }).join('') + `<div class="meal-total"><span class="lbl">Günlük toplam</span><span class="num">${tp} g protein · ${tk.toLocaleString('tr-TR')} kcal</span></div>`;
 }
 
+/* ---------- haftalık PDF ---------- */
+const pdfUrl = n => `pdf/bell2bell-hafta-${n}.pdf`;
+function pdfButtons(wk) {
+  const cur = wk.pre ? 1 : wk.n;
+  return `<div class="pdfs">${WEEKS.map(w => `<a class="pdf ${w.n === cur ? 'on' : ''}" href="${pdfUrl(w.n)}" download="BELL2BELL-Hafta-${w.n}.pdf" target="_blank" rel="noopener">
+    <span class="num">${w.n}</span><span class="lbl">${esc(w.title)}</span><span class="dl">PDF ↓</span></a>`).join('')}</div>`;
+}
+
+/* ---------- müzik ---------- */
+const ytm = q => 'https://music.youtube.com/search?q=' + encodeURIComponent(q);
+function musicHtml(short) {
+  const list = short ? MUSIC.filter(m => m.rocky).slice(0, 3) : MUSIC;
+  return `<div class="card music">${list.map(m => `<a class="track" href="${ytm(m.q)}" target="_blank" rel="noopener">
+      <span class="tk-ic ${m.rocky ? 'rk' : ''}">${m.rocky ? '🥊' : '♪'}</span>
+      <span class="grow"><span class="tk-t">${esc(m.title)}</span><span class="tk-s">${esc(m.sub)}</span></span><span class="tk-go">▶</span></a>`).join('')}
+    ${short ? `<button class="link" style="margin-top:10px" data-act="music">Tüm listeler (${MUSIC.length})</button>` : ''}</div>`;
+}
+function musicSheet() {
+  openSheet(`<div class="grab"></div><div class="ex-name" style="font-size:26px">Antrenman müziği</div>
+    <div class="mut sm" style="margin-bottom:12px">YouTube Music'te açılır. Rocky listeleri 🥊 işaretli.</div>${musicHtml(false)}
+    <button class="btn block ghost" style="margin-top:14px" data-act="close">Kapat</button>`);
+}
+
 /* ---------- sabah rutini ---------- */
 const morningKeys = () => MORNING.items.flatMap((it, i) => Array.from({ length: it.sets }, (_, k) => `${i}-${k}`));
 const morningDone = d => { const m = S.morning[d] || {}; return morningKeys().every(k => m[k]); };
@@ -302,6 +328,7 @@ function renderProgram() {
     return `<div class="wk ${now ? 'now' : ''}"><span class="n">${w.n}</span><div class="grow"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(w.title)}${now ? ' · bu hafta' : ''}</b><span class="sm mut">${fmtD(s0)} – ${fmtD(addDays(s0, 6))}</span></div><div class="sm">${esc(w.text)}</div></div></div>`;
   }).join('')}<div class="wk"><span class="n">✓</span><div class="grow"><div class="row" style="justify-content:space-between;gap:8px"><b>Ölçüm ve aylık değerlendirme</b><span class="sm mut">${fmtD(MEASURE_DAY)}</span></div><div class="sm">Sabah aç karnına kilo ve ölçüler — Kayıt sekmesinden gir.</div></div></div></div>`;
 
+  h += `<h2 class="h2">Haftalık PDF <small>program + beslenme</small></h2>${pdfButtons(wk)}`;
   h += `<div class="seg days" style="margin-top:22px">${ROTATION.map(k => `<button data-act="progDay" data-v="${k}" data-day="${k}" class="${k === day ? 'on' : ''}">${k}</button>`).join('')}</div>`;
   h += `<div data-day="${day}"><h2 class="h2" style="margin-top:18px">${esc(D.title)} <small>~${D.min} dk · ${D.items.length} hareket</small></h2>`;
 
@@ -367,6 +394,8 @@ function renderFood() {
     <div class="card"><div class="lbl" style="margin-bottom:6px">2–4 haftada bir</div>${sh.monthly.map((x, i) => checkHtml('shop', 'm' + i, x, S.shop['m' + i])).join('')}</div>
     <div class="mut sm" style="margin-top:8px">${esc(sh.budget)}</div>`;
 
+  { const wk = weekInfo(), n = wk.pre ? 1 : wk.n;
+    h += `<a class="btn block ghost" style="margin-top:16px" href="${pdfUrl(n)}" download="BELL2BELL-Hafta-${n}.pdf" target="_blank" rel="noopener">Hafta ${n} programı + beslenme · PDF ↓</a>`; }
   h += `<h2 class="h2">Notlar</h2><div class="card"><ul class="warm">${N.notes.map((n, i) => `<li><span class="n">${i + 1}</span><span>${esc(n)}</span></li>`).join('')}</ul></div>`;
   view.innerHTML = h;
 }
@@ -485,7 +514,7 @@ function renderWorkout() {
   let h = `<div data-day="${A.day}">
     <div class="wo-head"><span class="wo-letter">${A.day}</span>
       <div class="grow"><div class="ex-name" style="font-size:20px">${esc(D.title)}</div><div class="mut sm">Hafta ${A.week} · ${wk.rir} tekrar kala</div></div>
-      <div style="text-align:right"><div class="wo-time" id="woTime">${clock(Date.now() - A.start)}</div></div></div>
+      <div style="text-align:right"><div class="wo-time" id="woTime">${clock(Date.now() - A.start)}</div><button class="link" style="font-size:13px" data-act="music">🥊 müzik</button></div></div>
     <div class="wo-prog"><i id="woBar" style="width:${tot ? done / tot * 100 : 0}%"></i></div>
     <details class="card" style="margin-bottom:10px"><summary class="lbl" style="cursor:pointer;list-style:none">Isınma · ~6 dk ▾</summary><ul class="warm" style="margin-top:10px">${WARMUP.map((w, i) => `<li><span class="n">${i + 1}</span><span class="grow">${esc(w.t)}</span>${w.ex ? `<button class="link" data-act="ex" data-ex="${w.ex}">izle</button>` : ''}</li>`).join('')}</ul></details>`;
   A.items.forEach((it, i) => { h += woCard(it, i); });
@@ -747,6 +776,7 @@ function onAct(e) {
     case 'export': exportData(); break;
     case 'import': $('#fileIn').click(); break;
     case 'credits': creditsSheet(); break;
+    case 'music': musicSheet(); break;
     /* antrenman */
     case 'ck': {
       const row = el.closest('.set'), i = +row.dataset.i, k = +row.dataset.k, it = S.active.items[i], x = it.sets[k];
@@ -816,6 +846,17 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     reloading = true; location.reload();
   });
 }
+
+/* ---------------- açılış: logo + motivasyon cümlesi ---------------- */
+(function splash() {
+  const el = $('#splash'); if (!el) return;
+  let i = Math.floor(Math.random() * QUOTES.length);
+  try { const last = +localStorage.getItem('b2b.q'); if (i === last) i = (i + 1) % QUOTES.length; localStorage.setItem('b2b.q', i); } catch (e) { /* önemsiz */ }
+  $('#spQuote').textContent = QUOTES[i];
+  const hide = () => { if (el.classList.contains('out')) return; el.classList.add('out'); document.body.classList.remove('splashing'); setTimeout(() => el.remove(), 600); };
+  el.addEventListener('click', hide);
+  setTimeout(hide, 2600);
+})();
 
 render();
 if (S.active) { keepAwake(true); }
