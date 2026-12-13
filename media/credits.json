@@ -83,20 +83,6 @@
   "license": "CC BY-SA 4.0",
   "url": "https://wger.de/en/exercise/95/view/"
  },
- "oh_ext": {
-  "src": "wger.de",
-  "name": "Overhead Cable Tricep Extension",
-  "author": "Goulart",
-  "license": "CC BY-SA 4.0",
-  "url": "https://wger.de/en/exercise/1513/view/"
- },
- "chest_fly": {
-  "src": "wger.de",
-  "name": "Seated Cable chest fly",
-  "author": "Goulart",
-  "license": "CC BY-SA 4.0",
-  "url": "https://wger.de/en/exercise/1922/view/"
- },
  "hammer": {
   "src": "wger.de",
   "name": "Hammer Curls",
@@ -166,5 +152,26 @@
   "author": "yuhonas/free-exercise-db",
   "license": "Unlicense (kamu malı)",
   "url": "https://github.com/yuhonas/free-exercise-db"
+ },
+ "band_row": {
+  "src": "wger.de",
+  "name": "Seated Cable Row",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/1117/view/"
+ },
+ "sa_pulldown": {
+  "src": "wger.de",
+  "name": "Straight-Arm Pulldown (Cable)",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/1726/view/"
+ },
+ "face_pull": {
+  "src": "wger.de",
+  "name": "Facepull",
+  "author": "Goulart",
+  "license": "CC BY-SA 4.0",
+  "url": "https://wger.de/en/exercise/222/view/"
  }
 }

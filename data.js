@@ -4,7 +4,7 @@
    Kullanıcının kayıtları (setler, ölçüler, su) telefonda saklanır, bu dosyadan etkilenmez.
    ===================================================================== */
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 /* Programın başlangıcı (Pazartesi). Hafta numarası buna göre hesaplanır. */
 const PROGRAM_START = '2026-12-14';
@@ -130,15 +130,20 @@ const EX = {
     cues: ['Avuçlar birbirine bakar.', 'Dirsek sabit, sallanma yok.', 'Kontrollü iniş.'],
     side: 'Tek tek: önce sol (kayışla).', perSide: true,
   },
-  oh_ext: {
-    name: 'Lastik overhead triceps', yt: 'band overhead tricep extension', media: 'oh_ext', muscle: 'Triceps (uzun baş)',
-    cues: ['Lastik kapının altında, sırtın kapıya dönük.', 'Dirsek kulak yanında sabit.', 'Önkolu tam uzat, yavaş dön.'],
-    side: 'Lastiği sol önkoluna sar; önce sol.', perSide: true, band: true,
+  band_row: {
+    name: 'Oturarak lastik row', yt: 'seated band row door anchor', media: 'band_row', muscle: 'Sırt ortası · lat',
+    cues: ['Lastik kapının altında; yere otur, dizler hafif bükük.', 'Göğsü dik tut, dirsekleri gövdene yakın geriye çek.', 'Sonda kürek kemiklerini 1 sn sık, yavaş bırak.'],
+    side: 'Lastiği sol önkoluna sar. İki kol birlikte ya da tek tek (soldan) çekebilirsin.', band: true,
   },
-  chest_fly: {
-    name: 'Lastik tek kol chest fly', yt: 'single arm band chest fly', media: 'chest_fly', muscle: 'Göğüs',
-    cues: ['Lastik kapıda göğüs hizasında.', 'Dirsek hafif bükük, kolu kucaklar gibi öne getir.', 'Önde 1 sn sık.'],
-    side: 'Lastiği sol önkoluna sar; önce sol.', perSide: true, band: true,
+  sa_pulldown: {
+    name: 'Lastik düz kol pulldown', yt: 'band straight arm pulldown', media: 'sa_pulldown', muscle: 'Lat',
+    cues: ['Lastik kapının üstünde; hafif öne eğil.', 'Kollar düz ve kapalı, eller kalçana doğru aşağı süpürsün.', 'Aşağıda latları sık, yukarıda tam esnet.'],
+    side: 'Lastiği sol önkoluna sar; iki kol birlikte.', band: true,
+  },
+  face_pull: {
+    name: 'Lastik face pull', yt: 'band face pull', media: 'face_pull', muscle: 'Arka omuz · üst sırt',
+    cues: ['Lastik kapının üstünde ya da yüz hizasında.', 'Kolları AÇARAK yüzüne doğru çek, dirsekler yukarıda.', 'Sonda kürek kemiklerini sık, 1 sn bekle.'],
+    side: 'Lastiği sol önkoluna sar; iki kol birlikte.', band: true,
   },
   z2: {
     name: 'Z2 kardiyo', yt: 'zone 2 cardio walking', media: null, muscle: 'Kondisyon · yağ yakımı', cardio: true,
@@ -187,25 +192,25 @@ const DAYS = {
     title: 'Sırt + Kol', short: 'Çekme', min: 55, color: 'sky',
     items: [
       { ex: 'cs_row', sets: 4, reps: '10-12', rest: 90 },
-      { ex: 'row1', sets: 3, reps: '10-12', rest: 60 },
+      { ex: 'band_row', sets: 3, reps: '12-15', rest: 60 },
       { ex: 'band_pulldown', sets: 3, reps: '12-15', rest: 60 },
-      { ex: 'rev_fly', sets: 3, reps: '12-15', rest: 60 },
-      { ex: 'db_curl', sets: 3, reps: '10-12', rest: 60 },
-      { ex: 'band_curl', sets: 2, reps: '15-20', rest: 45 },
-      { ex: 'oh_ext', sets: 3, reps: '12-15', rest: 45 },
+      { ex: 'sa_pulldown', sets: 3, reps: '12-15', rest: 60 },
+      { ex: 'face_pull', sets: 3, reps: '15-20', rest: 45 },
+      { ex: 'band_curl', sets: 3, reps: '12-15', rest: 45 },
+      { ex: 'pushdown', sets: 3, reps: '12-15', rest: 45 },
     ],
   },
   D: {
-    title: 'Üst vücut hacim', short: 'Üst', min: 55, color: 'violet',
+    title: 'Üst vücut hacim', short: 'Üst', min: 60, color: 'violet',
     items: [
       { ex: 'incline_pause', sets: 3, reps: '8-10', rest: 120 },
-      { ex: 'cs_row', sets: 3, reps: '10-12', rest: 90 },
+      { ex: 'row1', sets: 3, reps: '10-12', rest: 60 },
       { ex: 'sh_press_1', sets: 3, reps: '10-12', rest: 60 },
-      { ex: 'chest_fly', sets: 3, reps: '12-15', rest: 45 },
+      { ex: 'bench', sets: 3, reps: '10-12', rest: 90 },
       { ex: 'lateral_mech', sets: 3, reps: '12-15+½', rest: 60 },
-      { ex: 'hammer', sets: 3, reps: '10-12', rest: 60 },
-      { ex: 'close_pushup', sets: 2, reps: 'RIR 2', rest: 60 },
-      { ex: 'dead_bug', sets: 3, reps: '10', rest: 45 },
+      { ex: 'face_pull', sets: 2, reps: '15-20', rest: 45 },
+      { ex: 'band_curl', sets: 3, reps: '12-15', rest: 45 },
+      { ex: 'pushdown', sets: 3, reps: '12-15', rest: 45 },
       { ex: 'z2', sets: 1, reps: '15-20dk', rest: 0, optional: true },
     ],
   },
