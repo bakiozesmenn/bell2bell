@@ -95,7 +95,7 @@ const WK = WEEKS[w - 1];
 const ws = addDays(PROGRAM_START, (w - 1) * 7), we = addDays(ws, 6);
 const setsFor = (it, i) => it.sets + (WK.extraSets && i < WK.extraSets && !EX[it.ex].cardio ? 1 : 0);
 const dateOfDay = k => { for (let i = 0; i < 7; i++) { const d = addDays(ws, i); if (SCHEDULE[parseD(d).getDay()] === k) return d; } return ws; };
-const head = sub => `<div class="top"><img src="icons/icon.svg" alt=""><span class="brand">BELL<b>2</b>BELL</span>
+const head = sub => `<div class="top"><img src="icons/icon-192.png" alt=""><span class="brand">BELL<b>2</b>BELL</span>
   <span class="meta">Hafta ${w} / ${PROGRAM_WEEKS} · ${esc(WK.title)}<br>${fd(ws)} – ${fd(we)}${sub ? ' · ' + esc(sub) : ''}</span></div>`;
 
 let h = '';

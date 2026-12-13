@@ -34,4 +34,5 @@ python3 -m http.server 8765
 - Hareket videoları: [wger.de](https://wger.de) (CC BY-SA 4.0), kısaltılıp sıkıştırıldı — kısaltılmış videolar da CC BY-SA 4.0.
 - Fotoğraf döngüleri: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense).
 - Ayrıntılı liste: `media/credits.json`.
+- Logo: Rocky heykeli fotoğrafından silüet — Horcrux, Wikimedia Commons, CC BY-SA 4.0 (uyarlama da CC BY-SA 4.0).
 - Fontlar: Barlow & Barlow Condensed (SIL Open Font License 1.1).

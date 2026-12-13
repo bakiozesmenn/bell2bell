@@ -882,6 +882,7 @@ async function creditsSheet() {
   const rows = Object.entries(c).map(([k, v]) => `<div><span>${esc(v.name)}</span><span class="mut" style="text-align:right">${esc(v.author)} · ${esc(v.license)}</span></div>`).join('');
   openSheet(`<div class="grab"></div><div class="ex-name" style="font-size:26px">Video kaynakları</div>
     <p class="mut sm">Hareket videoları <a href="https://wger.de" target="_blank" rel="noopener">wger.de</a> topluluğundan (CC BY-SA 4.0) alınıp kısaltıldı; fotoğraf döngüleri <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a> (kamu malı) görsellerinden üretildi. Kısaltılmış videolar da CC BY-SA 4.0 lisanslıdır.</p>
+    <p class="mut sm">Logo: Rocky heykeli fotoğrafından (Horcrux, <a href="https://commons.wikimedia.org/wiki/File:Rocky_Statue,_Philadelphia,_PA_2025-03.jpg" target="_blank" rel="noopener">Wikimedia Commons</a>, CC BY-SA 4.0) silüet olarak uyarlandı; logo da CC BY-SA 4.0.</p>
     <div class="hist">${rows || '<div class="mut">Liste yüklenemedi.</div>'}</div>
     <button class="btn block ghost" style="margin-top:14px" data-act="close">Kapat</button>`);
 }
