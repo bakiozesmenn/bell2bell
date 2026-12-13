@@ -4,7 +4,7 @@
    Kullanıcının kayıtları (setler, ölçüler, su) telefonda saklanır, bu dosyadan etkilenmez.
    ===================================================================== */
 
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 
 /* Programın başlangıcı (Pazartesi). Hafta numarası buna göre hesaplanır. */
 const PROGRAM_START = '2026-12-14';
@@ -251,10 +251,10 @@ const MORNING = {
 
 /* Haftalık ilerleme. extraSets: günün ilk N hareketine +1 set */
 const WEEKS = [
-  { n: 1, rir: 3, title: 'Öğren', text: 'Her seti 3 tekrar daha yapabilecekken bitir. Yükü bul, formu oturt, kaydet.' },
-  { n: 2, rir: 2, title: 'Sıkılaştır', text: 'Aynı yük, 2 tekrar kala bırak. Tekrar aralığının üstüne çıkmaya çalış.' },
-  { n: 3, rir: 1.5, title: 'Yükle', text: 'Tüm setlerde üst sınıra ulaştıysan yükü artır. Yük bittiyse 3 sn iniş + altta 1 sn duraklama ya da +1 set.' },
-  { n: 4, rir: 1, title: 'Zirve', text: 'Günün ilk 2 hareketine +1 set. Son set tükenişe kadar gidebilir.', extraSets: 2 },
+  { n: 1, rir: 3, title: 'Öğren', text: 'Her sette 3 tekrar daha yapabilecekken bırak. Yükü bul, formu oturt.' },
+  { n: 2, rir: 2, title: 'Sıkılaştır', text: 'Aynı yük, 2 tekrar kala bırak. Tekrar aralığının üst sınırına çık.' },
+  { n: 3, rir: 1.5, title: 'Yükle', text: 'Tüm setlerde üst sınıra ulaştıysan yükü artır. Dambıl son ağırlıktaysa indirmeyi 3 saniyeye çıkar, alt noktada 1 sn bekle ya da 1 set ekle.' },
+  { n: 4, rir: 1, title: 'Zirve', text: 'Her günün ilk 2 hareketine +1 set. Son seti tükenişe kadar götürebilirsin.', extraSets: 2 },
 ];
 
 const RULES = [
@@ -289,8 +289,10 @@ const NUTRITION = {
     { meal: 'Öğle (dışarıda)', time: '', kcal: 700, p: 45, title: 'Izgara tabak',
       items: ['Tabağın yarısı et / tavuk / köfte', 'Yarım porsiyon pilav ya da bulgur', 'Salata'],
       note: 'Esnaf lokantası ya da ızgara. Döner ise porsiyon (dürüm değil). Hamur işi ve kızartmayı az tut.' },
+    { meal: 'Ofiste ara öğün', time: '', kcal: 250, p: 8, title: 'Meyve + kuruyemiş',
+      items: ['1 meyve (muz / mandalina)', '30 g çiğ fındık, badem ya da fıstık'], note: 'Sabahtan çantana koy; öğleden sonra açlığını keser.' },
     { meal: 'Akşam', time: '30 dk', kcal: 650, p: 40, title: 'Rotasyondan', dinner: true },
-    { meal: 'Ara öğün', time: '1 dk', kcal: 150, p: 10, title: 'Yoğurt', items: ['200 g yoğurt'] },
+    { meal: 'Akşam ara öğün', time: '2 dk', kcal: 250, p: 25, title: 'Yoğurt + lor', items: ['200 g yoğurt', '100 g lor (bal / tarçın)'] },
   ],
   dinners: [
     { title: 'Tavuk sote', side: 'Bulgur pilavı · yoğurt' },
@@ -308,7 +310,11 @@ const NUTRITION = {
     'Bu sırada akşam için mercimek çorbası pişsin.',
   ],
   notes: [
-    'Protein en önemli kalem: günde 150–160 g.',
+    'Protein en önemli kalem: günde 150–160 g. Ev ve ofis günü planları bunu karşılıyor.',
+    'Hedef 2250 kcal, tahmini harcama ~2450–2600 → günde ~250–350 kcal açık. Haftada ~0,25–0,4 kg kayıp: kas korunurken yağ gider.',
+    'Antrenman günü: 1–2 saat önce muz + yoğurt; antrenmandan sonra akşam yemeği (karbonhidrat + protein).',
+    'Kilo haftada 0,75 kg\'dan hızlı düşüyor ya da setlerde güç düşüyorsa: günde +200 kcal (ör. +50 g pirinç/bulgur ya da +1 muz).',
+    '2–3 hafta kilo ve bel hiç değişmiyorsa: günde −150 kcal (ekmek ya da yağı azalt). Proteine dokunma.',
     'Ayda bel 1–2 cm düşerken kol ve göğüs sabit kalıyor ya da artıyorsa doğru yoldayız.',
   ],
   shopping: {
@@ -319,7 +325,7 @@ const NUTRITION = {
     ],
     monthly: [
       'Yulaf 1 kg', 'Bulgur 1 kg', 'Pirinç 1 kg', 'Makarna 500 g', 'Kırmızı mercimek 1 kg',
-      'Nohut / kuru fasulye', 'Zeytinyağı 1 L', 'Salça', 'Bal', 'Baharat (pul biber, kimyon, kekik)',
+      'Nohut / kuru fasulye', 'Çiğ fındık / badem / fıstık 250 g', 'Zeytinyağı 1 L', 'Salça', 'Bal', 'Baharat (pul biber, kimyon, kekik)',
     ],
     budget: 'Haftalık 2000 TL (takviyeler hariç)',
   },

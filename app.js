@@ -228,6 +228,10 @@ function renderToday() {
     h += `<div class="warn">Son 2 gün antrenman yaptın. 3 gün üst üste olmasın — bugün yürüyüş ve dinlenme.</div>`;
   }
 
+  /* ölçüm hatırlatma */
+  if (!S.meas.length) h += `<div class="warn" style="background:#141b0b;border-color:#2c3a12;color:#dff59b">Başlangıç ölçülerini gir — 4 hafta sonra farkı göreceğiz. <button class="link" style="color:#dff59b" data-act="meas">Ölçü ekle</button></div>`;
+  else if (t >= MEASURE_DAY && !S.meas.some(m => m.date >= MEASURE_DAY)) h += `<div class="warn">Ölçüm günü! Sabah aç karnına kilo ve ölçülerini gir. <button class="link" style="color:#ffc27a" data-act="meas">Ölçü ekle</button></div>`;
+
   /* sabah rutini */
   if (isMorningDay(t)) h += morningHtml(t);
 
@@ -261,6 +265,7 @@ function renderToday() {
 
 function mealsHtml(list, date, compact) {
   const dn = NUTRITION.dinners[dinnerIdx(date)];
+  const tk = list.reduce((n, m) => n + m.kcal, 0), tp = list.reduce((n, m) => n + m.p, 0);
   return list.map(m => {
     const title = m.dinner ? dn.title : m.title;
     const items = m.dinner ? [dn.side] : (m.items || []);
@@ -270,7 +275,7 @@ function mealsHtml(list, date, compact) {
         ${items.length ? `<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : ''}
         ${!compact && m.note ? `<div class="note">${esc(m.note)}</div>` : ''}</div>
       <div class="mac">${m.p}g<small>${m.kcal} kcal</small></div></div>`;
-  }).join('');
+  }).join('') + `<div class="meal-total"><span class="lbl">Günlük toplam</span><span class="num">${tp} g protein · ${tk.toLocaleString('tr-TR')} kcal</span></div>`;
 }
 
 /* ---------- sabah rutini ---------- */
@@ -291,7 +296,10 @@ function renderProgram() {
   const wk = weekInfo(), day = S.progDay || nextDay(), D = DAYS[day];
   let h = `<div class="h1">Program</div><div class="mut sm">${fmtD(PROGRAM_START)} – ${fmtD(addDays(PROGRAM_START, PROGRAM_WEEKS * 7 - 1))} · ölçüm ${fmtD(MEASURE_DAY)}</div>`;
   h += `<div class="phases" style="margin-top:16px">${WEEKS.map(w => `<div class="ph ${!wk.pre && !wk.post && w.n === wk.n ? 'now' : ''} ${(!wk.pre && w.n < wk.n) || wk.post ? 'past' : ''}"><div class="num">${w.n}</div><div class="t">${esc(w.title)}</div></div>`).join('')}</div>`;
-  h += `<div class="card" style="margin-top:10px"><div class="lbl">Hafta ${wk.n}${wk.pre ? ' (başlamadı)' : ''}</div><div style="margin-top:6px">${esc(wk.text)}</div></div>`;
+  h += `<div class="card" style="margin-top:10px">${WEEKS.map(w => {
+    const s0 = addDays(PROGRAM_START, (w.n - 1) * 7), now = !wk.pre && !wk.post && w.n === wk.n;
+    return `<div class="wk ${now ? 'now' : ''}"><span class="n">${w.n}</span><div class="grow"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(w.title)}${now ? ' · bu hafta' : ''}</b><span class="sm mut">${fmtD(s0)} – ${fmtD(addDays(s0, 6))}</span></div><div class="sm">${esc(w.text)}</div></div></div>`;
+  }).join('')}<div class="wk"><span class="n">✓</span><div class="grow"><div class="row" style="justify-content:space-between;gap:8px"><b>Ölçüm ve aylık değerlendirme</b><span class="sm mut">${fmtD(MEASURE_DAY)}</span></div><div class="sm">Sabah aç karnına kilo ve ölçüler — Kayıt sekmesinden gir.</div></div></div></div>`;
 
   h += `<div class="seg days" style="margin-top:22px">${ROTATION.map(k => `<button data-act="progDay" data-v="${k}" data-day="${k}" class="${k === day ? 'on' : ''}">${k}</button>`).join('')}</div>`;
   h += `<div data-day="${day}"><h2 class="h2" style="margin-top:18px">${esc(D.title)} <small>~${D.min} dk · ${D.items.length} hareket</small></h2>`;
