@@ -173,5 +173,12 @@
   "author": "Goulart",
   "license": "CC BY-SA 4.0",
   "url": "https://wger.de/en/exercise/222/view/"
+ },
+ "band_crunch": {
+  "src": "free-exercise-db",
+  "name": "Cable Crunch",
+  "author": "yuhonas/free-exercise-db",
+  "license": "Unlicense (kamu malı)",
+  "url": "https://github.com/yuhonas/free-exercise-db"
  }
 }

@@ -4,7 +4,7 @@
    Kullanıcının kayıtları (setler, ölçüler, su) telefonda saklanır, bu dosyadan etkilenmez.
    ===================================================================== */
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 /* Programın başlangıcı (Pazartesi). Hafta numarası buna göre hesaplanır. */
 const PROGRAM_START = '2026-12-14';
@@ -145,6 +145,11 @@ const EX = {
     cues: ['Lastik kapının üstünde ya da yüz hizasında.', 'Kolları AÇARAK yüzüne doğru çek, dirsekler yukarıda.', 'Sonda kürek kemiklerini sık, 1 sn bekle.'],
     side: 'Lastiği sol önkoluna sar; iki kol birlikte.', band: true,
   },
+  band_crunch: {
+    name: 'Lastik crunch', yt: 'band kneeling crunch door anchor', media: 'band_crunch', muscle: 'Karın (üst ve orta)',
+    cues: ['Lastik kapının üstünde; kapıya dönük diz çök.', 'Kalça sabit kalsın — karnını büzerek dirseklerini dizlerine doğru indir.', 'Altta 1 sn sık, yukarı yavaş dön. Kollarla değil karınla çek.'],
+    side: 'Lastiği iki önkoluna / ensene sar; sol el gerekmez.', band: true,
+  },
   z2: {
     name: 'Z2 kardiyo', yt: 'zone 2 cardio walking', media: null, muscle: 'Kondisyon · yağ yakımı', cardio: true,
     cues: ['Tempolu yürüyüş, merdiven ya da yerinde adım.', 'Nabız 116–135 bpm.', 'Konuşabilecek ama şarkı söyleyemeyecek tempo.'],
@@ -183,6 +188,7 @@ const DAYS = {
       { ex: 'bulgarian', sets: 3, reps: '8-12', rest: 90 },
       { ex: 'rdl', sets: 3, reps: '10-12', rest: 90 },
       { ex: 'hip_thrust', sets: 3, reps: '12-15', rest: 60 },
+      { ex: 'band_crunch', sets: 3, reps: '12-15', rest: 45 },
       { ex: 'plank', sets: 3, reps: '30-45s', rest: 45 },
       { ex: 'leg_raise', sets: 3, reps: '10-15', rest: 45 },
       { ex: 'z2', sets: 1, reps: '15-20dk', rest: 0 },
@@ -211,6 +217,7 @@ const DAYS = {
       { ex: 'face_pull', sets: 2, reps: '15-20', rest: 45 },
       { ex: 'band_curl', sets: 3, reps: '12-15', rest: 45 },
       { ex: 'pushdown', sets: 3, reps: '12-15', rest: 45 },
+      { ex: 'band_crunch', sets: 2, reps: '15-20', rest: 45 },
       { ex: 'z2', sets: 1, reps: '15-20dk', rest: 0, optional: true },
     ],
   },
